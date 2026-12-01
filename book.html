@@ -154,6 +154,12 @@
       <div id="mobileBox"><label for="mobile" data-t="mobLbl">Mobile number (WhatsApp)</label>
       <input id="mobile" required inputmode="numeric" maxlength="10" placeholder="10-digit mobile" autocomplete="tel-national" aria-describedby="mobHint">
       <div class="hint" id="mobHint" data-t="mobHint">Your WhatsApp receipts at check-in and check-out are sent to this number.</div></div>
+      <div id="bOtpBox" class="hidden" style="margin-top:8px">
+        <div class="small">Mobile verification: we send a 6-digit code on WhatsApp to this number.</div>
+        <button type="button" class="btn alt" id="bOtpSendBtn" style="width:auto;margin:6px 0 0">Send OTP on WhatsApp</button>
+        <div class="row2" style="margin-top:6px"><input id="bOtpCode" inputmode="numeric" maxlength="6" autocomplete="one-time-code" placeholder="6-digit code" aria-label="6-digit code from WhatsApp"><button type="button" class="btn" id="bOtpVerifyBtn" style="width:auto;margin:0">Verify</button></div>
+        <div id="bOtpMsg" aria-live="polite"></div>
+      </div>
       <div id="aadhaarBox" class="hidden"><label for="aadhaar">Aadhaar – last 4 digits</label>
         <input id="aadhaar" inputmode="numeric" maxlength="4"></div>
       <div style="font-weight:600;margin:12px 0 4px" data-t="itemsLbl">Items</div>
@@ -650,7 +656,7 @@ function msg(el, cls, text){ $(el).innerHTML = text ? `<div class="msg ${cls}">$
 async function loadCabinet(){
   try {
     cab = await api("/api/cabinet");
-    drawGrid(); renderPrices(); applyMode();
+    drawGrid(); renderPrices(); applyMode(); otpSync();
     $("freeCount").textContent = t("freeCount", {free: cab.free, total: cab.total});
     if (!STAFF && !cab.open_now) msg("notice","info",t("closedNote"));
     else if (STAFF && cab.payment_exceptions) msg("notice","err",`⚠ ${cab.payment_exceptions} online payment(s) need action – open 📋 All Bookings and use “Assign locker”, or refund in the payment gateway (Cashfree / Razorpay).`);
@@ -749,15 +755,18 @@ $("bookForm").addEventListener("submit", async ev => {
     if ($("name").value.trim().length < 2){ msg("bookMsg","err","Enter the customer's name."); return; }
     if (!/^[6-9]\d{9}$/.test($("mobile").value.replace(/\D/g,"").slice(-10))){ msg("bookMsg","err","Enter a valid 10-digit mobile number."); return; }
   }
+  if (otpOn() && !(otpTok && otpFor === otpPhone())){ msg("bookMsg","err","Verify the mobile number with the OTP first."); return; }
   $("bookBtn").disabled = true; msg("bookMsg");
   try {
     const body = (STAFF && cpSel) ? {locker_no:selected, customer_id:cpSel.customer_id, photo_checked:true,
                                      aadhaar_last4:$("aadhaar").value.trim(), ...counts}
                : {locker_no:selected, name:$("name").value.trim(), mobile:$("mobile").value.trim(),
                   aadhaar_last4: STAFF ? $("aadhaar").value.trim() : "", source: SOURCE, ...counts};
+    if (otpTok && otpFor === otpPhone()) body.otp_token = otpTok;
     const d = await api("/api/book", body);
+    otpClear();                                   // single use
     showPay(d, (STAFF && cpSel) ? cpSel.phone : $("mobile").value.trim());
-  } catch(e) { msg("bookMsg","err", e.message); loadCabinet(); }
+  } catch(e) { msg("bookMsg","err", e.message); if (e.data && e.data.otp_required){ otpNeedFor = otpPhone(); otpClear(); otpSync(); } loadCabinet(); }
   $("bookBtn").disabled = false;
 });
 function renderHeld(){
@@ -905,7 +914,7 @@ async function poll(){
 function resetBooking(keepLocker){
   clearTimeout(pollTimer); cur = null; lastStatus = null; rzp = null; cf = null;
   try { sessionStorage.removeItem("tvmPending"); } catch(e) {}
-  payable = false; $("paidBox").classList.add("hidden"); $("payOpts").classList.remove("hidden");
+  payable = false; $("paidBox").classList.add("hidden"); $("payOpts").classList.remove("hidden"); otpClear();
   $("pay").classList.add("hidden"); $("bookForm").classList.remove("hidden"); msg("bookMsg");
   if (STAFF){ $("name").value = ""; $("mobile").value = ""; $("aadhaar").value = "";
     if (!keepLocker) cpClear(); else if ($("cpOk")) $("cpOk").checked = false; }   // keep the chosen customer while choosing a locker
@@ -1086,7 +1095,7 @@ async function loadPhoto(cid, img){
 /* ---------- customer for the booking at the counter ---------- */
 let cpSel = null;
 function cpClear(){ cpSel = null; $("cpQuery").value = ""; $("cpInfo").innerHTML = "";
-  ["nameBox","mobileBox"].forEach(id => $(id).classList.remove("hidden")); }
+  ["nameBox","mobileBox"].forEach(id => $(id).classList.remove("hidden")); otpSync(); }
 async function cpFind(q){
   q = (q || $("cpQuery").value).trim();
   if (!q){ $("cpInfo").innerHTML = `<div class="msg err">Type the customer's mobile number or customer ID.</div>`; return; }
@@ -1098,6 +1107,7 @@ async function cpFind(q){
     const ok = full.status === "APPROVED" && !full.needs_review && full.has_photo;
     cpSel = ok ? full : null; $("cpQuery").value = full.customer_id;
     ["nameBox","mobileBox"].forEach(id => $(id).classList.toggle("hidden", ok));
+    otpSync();
     if (!ok){ $("name").value = full.full_name; $("mobile").value = full.phone; }
     $("cpInfo").innerHTML = `<div class="crow" style="margin-top:8px"><img id="cpPhoto" class="cphoto" alt="">
       <div style="flex:1;min-width:160px"><b>${esc(full.full_name)}</b> <span class="pill ${full.needs_review ? "REVIEW" : esc(full.status)}">${full.needs_review ? "REVIEW" : esc(full.status)}</span>
@@ -1401,6 +1411,41 @@ if (!STAFF && location.hash === "#reg"){ showTab("reg"); loadCabinet(); } else s
   } catch(e) {}
 })();
 setInterval(() => { if (!$("t-map").classList.contains("hidden")) loadCabinet(); }, STAFF ? 15000 : 30000);
+
+/* 01-12-2026: booking OTP on WhatsApp. Shown and required only when the server says booking_otp_required.
+   The server checks it again for every booking - this block only collects the proof token. */
+let otpTok = null, otpFor = "", otpNeedFor = "";   // otpNeedFor: the server said this mobile needs an OTP (403)
+const otpOn = () => (!!cab && cab.booking_otp_required === true) || (!!otpNeedFor && otpNeedFor === otpPhone());
+const OTP_API = STAFF ? "/api/staff/booking_otp/" : "/api/booking_otp/";
+function otpPhone(){ return String((STAFF && cpSel) ? cpSel.phone : $("mobile").value).replace(/\D/g,"").slice(-10); }
+function otpClear(note){ otpTok = null; otpFor = ""; $("bOtpCode").value = ""; msg("bOtpMsg", note ? "info" : "", note || ""); }
+function otpSync(){
+  $("bOtpBox").classList.toggle("hidden", !otpOn());
+  if (otpTok && otpFor !== otpPhone()) otpClear("Mobile number changed – please verify the new number.");
+}
+$("mobile").addEventListener("input", otpSync);
+$("bOtpSendBtn").addEventListener("click", async () => {
+  const m = otpPhone();
+  if (!/^[6-9]\d{9}$/.test(m)){ msg("bOtpMsg","err","Enter a valid 10-digit mobile number first."); return; }
+  $("bOtpSendBtn").disabled = true; let wait = 3000;
+  try {
+    const d = await api(OTP_API + "send", {mobile: m, source: STAFF ? "SHOP" : SOURCE});
+    otpClear(); msg("bOtpMsg","info",`Code sent on WhatsApp to ${m}. It is valid for ${d.valid_minutes} minutes.`);
+    wait = (d.resend_after || 60) * 1000; $("bOtpCode").focus();
+  } catch(e) { msg("bOtpMsg","err", e.message); if (e.data && e.data.retry_after) wait = e.data.retry_after * 1000; }
+  setTimeout(() => { $("bOtpSendBtn").disabled = false; }, wait);
+});
+$("bOtpVerifyBtn").addEventListener("click", async () => {
+  const m = otpPhone(), code = $("bOtpCode").value.replace(/\D/g,"");
+  if (code.length !== 6){ msg("bOtpMsg","err","Enter the 6-digit code from WhatsApp."); return; }
+  $("bOtpVerifyBtn").disabled = true;
+  try {
+    const d = await api(OTP_API + "verify", {mobile: m, code});
+    otpTok = d.otp_token; otpFor = m; $("bOtpCode").value = "";
+    msg("bOtpMsg","good",`✔ Mobile number ${m} verified.`);
+  } catch(e) { msg("bOtpMsg","err", e.message); }
+  $("bOtpVerifyBtn").disabled = false;
+});
 </script>
 </body>
 </html>
