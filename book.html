@@ -698,7 +698,7 @@ function drawGrid(){
     b.style.gridColumn = `${l.col+1}`; b.style.gridRow = `${l.row+1} / span ${l.span}`;
     b.type = "button";
     b.innerHTML = cellLabel(l.locker_no) + `<span class="st" aria-hidden="true">${t("st" + l.state)}</span>`
-      + (STAFF && l.booking ? `<small>${esc(l.booking.visitor_name).slice(0,12)}</small>` : "");
+      + (STAFF && l.booking ? `<small>${esc(l.booking.visitor_name).slice(0,12)}</small>` : (l.name ? `<small>${esc(l.name)}</small>` : ""));
     b.setAttribute("aria-label", `${l.locker_no}, ${sizeName(l.size)}, ${t("st" + l.state + "a")}`);
     if (selected === l.locker_no) b.setAttribute("aria-pressed", "true");
     b.onclick = () => tapLocker(l);
