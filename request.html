@@ -38,11 +38,11 @@
 
   <!-- Step 0: find the booking -->
   <section class="card" id="sFind">
-    <label for="ref">Booking reference</label>
+    <label for="ref">Booking reference <span class="hint">(optional – the mobile number is enough)</span></label>
     <input id="ref" autocomplete="off" autocapitalize="characters" maxlength="12" inputmode="text">
     <label for="mobile">Mobile number used for the booking</label>
     <input id="mobile" autocomplete="tel" inputmode="numeric" maxlength="16">
-    <div class="hint">Works for a booking made on the website, in the app or at the shop.</div>
+    <div class="hint">Works for a booking made on the website, in the app or at the shop. Without the reference we find the locker in use on this mobile number.</div>
     <button class="btn" id="bFind" type="button">Find my booking</button>
   </section>
 
@@ -59,6 +59,7 @@
     <h2 id="kindTitle"></h2>
     <p class="muted" id="codeNote" style="margin:0"></p>
     <button class="btn" id="bSend" type="button">Send code on WhatsApp</button>
+    <button class="btn hidden" id="bCheckout" type="button">Ask the shop to check me out</button>
     <div id="sEnter" class="hidden">
       <label for="code">6-digit code from WhatsApp</label>
       <input id="code" class="code" inputmode="numeric" autocomplete="one-time-code" maxlength="6">
@@ -114,7 +115,8 @@ function resetCode(){ $("code").value=""; S.codeSent=false; show("sEnter", false
 async function findBooking(){
   const ref = $("ref").value.trim().toUpperCase().replace(/[^A-Z0-9]/g,"");
   const mobile = digits($("mobile").value).slice(-10);
-  if (ref.length < 6 || mobile.length !== 10){ say("Enter the booking reference and the 10-digit mobile number.", "err"); return; }
+  if (mobile.length !== 10){ say("Enter the 10-digit mobile number used for the booking.", "err"); return; }
+  if (ref && ref.length < 6){ say("The booking reference looks too short. Check it, or leave it empty.", "err"); return; }
   stopTimers(); resetCode(); S.ref=ref; S.mobile=mobile; S.kind=null; S.locked=false;
   show("sBooking", false); show("sCode", false); show("sWait", false);
   $("bFind").disabled = true; say("Checking your booking…", "info");
@@ -122,6 +124,7 @@ async function findBooking(){
   $("bFind").disabled = false;
   if (r.net){ say("No internet connection. Please check and try again.", "err"); return; }
   if (!r.ok){ say((r.j && r.j.error) || "Could not check the booking. Please try again.", "err"); return; }
+  if (r.j.ref){ S.ref = r.j.ref; $("ref").value = r.j.ref; }     // found by mobile number
   render(r.j);
 }
 
@@ -146,9 +149,13 @@ function render(b){
     return;
   }
   S.kind = kind;
+  S.noCode = kind==="CHECKOUT" && !b.checkout_needs_code;      // 18-12-2026: check-out needs no WhatsApp code
+  show("bSend", !S.noCode); show("bCheckout", S.noCode); if (S.noCode) show("sEnter", false);
   $("kindTitle").textContent = kind==="CHECKIN" ? "Check-in request" : "Check-out request";
-  $("codeNote").textContent = "We send a 6-digit code on WhatsApp to the mobile number ending "+S.mobile.slice(-4)+". It works once, for this booking and this request only."
-    + (kind==="CHECKOUT" ? " If extra hours are due you pay at the counter." : "");
+  $("codeNote").textContent = S.noCode
+    ? "Tap the button to ask the shop to check you out. Staff confirm every request before the locker opens. If extra hours are due you pay at the counter."
+    : "We send a 6-digit code on WhatsApp to the mobile number ending "+S.mobile.slice(-4)+". It works once, for this booking and this request only."
+      + (kind==="CHECKOUT" ? " If extra hours are due you pay at the counter." : "");
   show("sCode", true); show("sWait", !!(was||recent));
   updateSend();
 }
@@ -203,7 +210,8 @@ async function sendCode(){
   if (r.net){ say("No internet connection. Please try again.", "err"); updateSend(); return; }
   if (r.ok){
     S.codeSent=true; S.locked=false; show("sEnter", true); $("code").focus();
-    say("Code sent on WhatsApp to "+S.mobile+". It is valid for "+(r.j.valid_minutes||15)+" minutes.", "info");
+    say(r.j.no_ref ? (r.j.note || "If this mobile number has a booking in use, we sent a code on WhatsApp.")+" It is valid for "+(r.j.valid_minutes||15)+" minutes."
+                   : "Code sent on WhatsApp to "+S.mobile+". It is valid for "+(r.j.valid_minutes||15)+" minutes.", "info");
     startWait(r.j.resend_after||60); return;
   }
   S.locked = !!(r.j&&r.j.locked);
@@ -225,7 +233,8 @@ async function submit(){
     if (s.ok && s.j.request && s.j.request.status==="PENDING"){ say("", ""); render(s.j); return; }
     resetCode(); say(s.ok ? "Your request was not sent. Please ask for a new code and try again." : "No internet. Your request may or may not have been sent. Tap “Find my booking” before asking again.", "err"); updateSend(); return;
   }
-  if (r.ok){ say("", ""); resetCode(); clearInterval(S.waitT); S.wait=0; await refreshNow(); return; }
+  if (r.ok){ if (r.j.ref){ S.ref=r.j.ref; $("ref").value=r.j.ref; } if (r.j.kind) S.kind=r.j.kind;
+             say("", ""); resetCode(); clearInterval(S.waitT); S.wait=0; await refreshNow(); return; }
   const tries = (r.j && typeof r.j.tries_left==="number") ? " ("+r.j.tries_left+(r.j.tries_left===1?" try":" tries")+" left)" : "";
   say(((r.j&&r.j.error)||"The request was refused.")+tries, "err");
   if (r.code===401){ show("sEnter", true); $("bSubmit").disabled=true; }
@@ -234,6 +243,7 @@ async function submit(){
 }
 
 async function refreshNow(){
+  if (!S.ref) return;
   const r = await api("/api/request/status?ref="+encodeURIComponent(S.ref)+"&mobile="+encodeURIComponent(S.mobile));
   if (r.ok) render(r.j);
 }
@@ -241,6 +251,17 @@ async function refreshNow(){
 $("bFind").addEventListener("click", findBooking);
 $("bSend").addEventListener("click", sendCode);
 $("bSubmit").addEventListener("click", submit);
+// 18-12-2026: check-out request without a WhatsApp code (owner's decision); staff still accept it
+$("bCheckout").addEventListener("click", async () => {
+  if (S.busy || !S.ref) return;
+  S.busy=true; $("bCheckout").disabled=true; say("Sending your request…", "info");
+  const r = await api("/api/request/create", body({kind:"CHECKOUT", ref:S.ref, mobile:S.mobile, source:SOURCE}));
+  S.busy=false; $("bCheckout").disabled=false;
+  if (r.net){ say("Connection lost. Checking…", "err"); await refreshNow(); return; }
+  if (r.ok){ say("", ""); await refreshNow(); return; }
+  say((r.j&&r.j.error)||"The request was refused.", "err");
+  if (r.code===409) refreshNow();
+});
 $("bRefresh").addEventListener("click", refreshNow);
 $("code").addEventListener("input", e=>{ e.target.value=digits(e.target.value).slice(0,6); $("bSubmit").disabled = e.target.value.length!==6 || S.busy; });
 $("ref").addEventListener("input", e=>{ e.target.value=e.target.value.toUpperCase().replace(/[^A-Z0-9]/g,""); });
