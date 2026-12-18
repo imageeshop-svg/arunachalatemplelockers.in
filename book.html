@@ -220,8 +220,8 @@
     <div class="card">
       <h2 data-t="regTitle">Register – optional, for regular visitors</h2>
       <ol class="rsteps"><li data-t="rs1">Registration is optional. You can book a locker without it.</li>
-        <li data-t="rs2">If you visit often: send your details here once, then bring your Aadhaar card on your next visit. Staff check it, compare its photo with you and take a recent photo.</li>
-        <li data-t="rs3">After approval, staff find you by mobile number and check your saved photo – quicker at the counter on every visit.</li></ol>
+        <li data-t="rs2">If you visit often: send your details here once, then bring your Aadhaar card on your next visit. Staff check it at the counter.</li>
+        <li data-t="rs3">After approval, staff find you by mobile number – quicker at the counter on every visit.</li></ol>
       <p class="small" data-t="rsNote">Registration does not reserve a locker. To book now, use the ✔ Book Locker tab.</p>
     </div>
     <form class="card" id="regForm" novalidate>
@@ -235,7 +235,7 @@
       <input id="rTown" maxlength="60" autocomplete="address-level2">
       <label for="rPin" data-t="rPin">PIN code</label>
       <input id="rPin" inputmode="numeric" maxlength="6" autocomplete="postal-code">
-      <label class="check"><input type="checkbox" id="rConsent"> <span data-t="rConsent">I agree that the shop may keep these details and my photo for the locker service.</span></label>
+      <label class="check"><input type="checkbox" id="rConsent"> <span data-t="rConsent">I agree that the shop may keep these details for the locker service.</span></label>
       <div class="hint" data-t="rNoAadhaar">Do not type or upload your Aadhaar here. Just bring the card to the shop – staff check it there.</div>
       <button class="btn" type="submit" id="rBtn" data-t="rSubmit">Send my details</button>
       <div id="rMsg" aria-live="polite"></div>
@@ -435,10 +435,10 @@ const I18N = {
   cancelled:"This booking was cancelled. If you already paid, come to the shop or call 9487229128 (Sridhar) / 8838075040 (Sadhasivam) with ref {ref} – the shop can still confirm it.",
   scriptFail:"Could not load the payment window. Check your internet and try again.",
   tab_reg:"📝 Regular visitor? Register", regTitle:"Register – optional, for regular visitors",
-  rs1:"Registration is optional. You can book a locker without it.", rs2:"If you visit often: send your details here once, then bring your Aadhaar card on your next visit. Staff check it, compare its photo with you and take a recent photo.",
-  rs3:"After approval, staff find you by mobile number and check your saved photo – quicker at the counter on every visit.", rsNote:"Registration does not reserve a locker. To book now, use the ✔ Book Locker tab.",
+  rs1:"Registration is optional. You can book a locker without it.", rs2:"If you visit often: send your details here once, then bring your Aadhaar card on your next visit. Staff check it at the counter.",
+  rs3:"After approval, staff find you by mobile number – quicker at the counter on every visit.", rsNote:"Registration does not reserve a locker. To book now, use the ✔ Book Locker tab.",
   rName:"Full name", rAddr:"Address (house / street / area)", rTown:"Town / city", rPin:"PIN code",
-  rConsent:"I agree that the shop may keep these details and my photo for the locker service.",
+  rConsent:"I agree that the shop may keep these details for the locker service.",
   rNoAadhaar:"Do not type or upload your Aadhaar here. Just bring the card to the shop – staff check it there.",
   rSubmit:"Send my details", custId:"Customer ID",
   otpTitle:"Verify your mobile number", otpNote:"We send a code by SMS to confirm that this phone number is yours. This does not replace the Aadhaar check at the shop.",
@@ -452,7 +452,7 @@ const I18N = {
   rErrName:"Please enter your full name.", rErrMobile:"Please enter a valid 10-digit mobile number.", rErrAddr:"Please enter your address (house / street / area).",
   rErrTown:"Please enter your town or city.", rErrPin:"Please enter a valid 6-digit PIN code.", rErrConsent:"Please tick the box to agree that the shop may keep these details.",
   rErrCid:"Please enter your customer ID (for example C1042).",
-  freeSeeOnly:"{locker} is free right now. Lockers are given at the shop: come to 52 A Car Street – staff check your registration and photo, give you a free locker and take payment by UPI.",
+  freeSeeOnly:"{locker} is free right now. Lockers are given at the shop: come to 52 A Car Street – staff check your registration, give you a free locker and take payment by UPI.",
   regBtn:"📝 Regular visitor? Register", mapTitleS:"Free lockers right now",
   gs1:"<b>1.</b> See which lockers are free", gs2:"<b>2.</b> Register in advance (one time)", gs3:"<b>3.</b> Visit the shop with your Aadhaar card", gs4:"<b>4.</b> Staff give you a locker &amp; take UPI payment",
   footHelp:"Help Desk No.", footHome:"Home", footFaq:"FAQ"},
@@ -827,7 +827,7 @@ $("bookForm").addEventListener("submit", async ev => {
   ev.preventDefault();
   if (!selected){ msg("bookMsg","err",t("pickFirst")); return; }
   if (STAFF && cpSel){          // registered repeat customer (optional)
-    if (!$("cpOk") || !$("cpOk").checked){ msg("bookMsg","err","Compare the customer with the saved photo and tick “Photo checked”."); return; }
+    if (PHOTOS() && (!$("cpOk") || !$("cpOk").checked)){ msg("bookMsg","err","Compare the customer with the saved photo and tick “Photo checked”."); return; }
   } else if (STAFF){            // regular walk-in booking
     if ($("name").value.trim().length < 2){ msg("bookMsg","err","Enter the customer's name."); return; }
     if (!/^[6-9]\d{9}$/.test($("mobile").value.replace(/\D/g,"").slice(-10))){ msg("bookMsg","err","Enter a valid 10-digit mobile number."); return; }
@@ -1165,6 +1165,8 @@ async function staffStart(){
   try { setMe(await api("/api/staff/me")); } catch(e) { /* 401 shows the login */ }
 }
 
+/* 18-12-2026 owner: customer photos off unless the server config turns them on */
+function PHOTOS(){ return !!(cab && cab.customer_photos); }
 /* ---------- saved photo (fetched with the staff token; never public) ---------- */
 async function loadPhoto(cid, img){
   img.removeAttribute("src"); img.alt = "No photo saved";
@@ -1188,19 +1190,19 @@ async function cpFind(q){
     const exact = d.customers.find(c => c.customer_id === q.toUpperCase() || c.phone === q.replace(/\D/g,"").slice(-10)) || (d.customers.length === 1 ? d.customers[0] : null);
     if (!exact){ $("cpInfo").innerHTML = `<div class="msg info">${d.customers.length ? "No single match – type the full mobile number." : "Not registered – just enter name and mobile below (regular booking)."}</div>`; cpSel = null; return; }
     const full = (await api(`/api/staff/customer?customer_id=${exact.customer_id}`)).customer;
-    const ok = full.status === "APPROVED" && !full.needs_review && full.has_photo;
+    const ok = full.status === "APPROVED" && !full.needs_review && (full.has_photo || !PHOTOS());
     cpSel = ok ? full : null; $("cpQuery").value = full.customer_id;
     ["nameBox","mobileBox"].forEach(id => $(id).classList.toggle("hidden", ok));
     otpSync();
     if (!ok){ $("name").value = full.full_name; $("mobile").value = full.phone; }
-    $("cpInfo").innerHTML = `<div class="crow" style="margin-top:8px"><img id="cpPhoto" class="cphoto" alt="">
+    $("cpInfo").innerHTML = `<div class="crow" style="margin-top:8px"><img id="cpPhoto" class="cphoto${PHOTOS() ? "" : " hidden"}" alt="">
       <div style="flex:1;min-width:160px"><b>${esc(full.full_name)}</b> <span class="pill ${full.needs_review ? "REVIEW" : esc(full.status)}">${full.needs_review ? "REVIEW" : esc(full.status)}</span>
         <div class="small">${esc(full.customer_id)} · ${esc(full.phone)} · ${esc(full.town)}</div>
-        ${ok ? `<label class="check"><input type="checkbox" id="cpOk"> Photo checked – this is the same person</label>`
+        ${ok ? (PHOTOS() ? `<label class="check"><input type="checkbox" id="cpOk"> Photo checked – this is the same person</label>` : `<div class="msg good">Approved customer – check the person, then book.</div>`)
              : `<div class="msg info">Registration not approved yet${full.needs_review ? " (manual review: " + esc(full.review_note || "") + ")" : ""} – book as a regular customer below (name and mobile filled in). <a href="#" onclick="event.preventDefault();custOpen('${esc(full.customer_id)}');showTab('cust')">Open profile</a></div>`}
         <button class="btn alt" type="button" style="width:auto;padding:6px 12px" onclick="cpClear()">✖ Clear – regular booking</button>
       </div></div>`;
-    loadPhoto(full.customer_id, $("cpPhoto"));
+    if (PHOTOS()) loadPhoto(full.customer_id, $("cpPhoto"));
   } catch(e) { $("cpInfo").innerHTML = `<div class="msg err">${esc(e.message)}</div>`; }
 }
 
@@ -1239,7 +1241,7 @@ async function custSearch(){
     $("cList").innerHTML = d.customers.length ? d.customers.map(c =>
       `<button type="button" onclick="custOpen('${esc(c.customer_id)}')"><b>${esc(c.customer_id)}</b> · ${esc(c.full_name)} · ${esc(c.phone)} · ${esc(c.town)}
         <span class="pill ${esc(c.status)}">${esc(c.status)}</span>${c.needs_review ? `<span class="pill REVIEW">REVIEW</span>` : ""}
-        <span class="small">${c.has_photo ? "📷" : "no photo"} · ${c.mobile_verified === "OTP" ? "mobile OTP-verified" : c.mobile_verified ? "mobile confirmed at shop" : "mobile not verified"} · via ${esc(c.created_via)}</span></button>`).join("")
+        <span class="small">${PHOTOS() ? (c.has_photo ? "📷" : "no photo") + " · " : ""}${c.mobile_verified === "OTP" ? "mobile OTP-verified" : c.mobile_verified ? "mobile confirmed at shop" : "mobile not verified"} · via ${esc(c.created_via)}</span></button>`).join("")
       : `<div class="msg info">No customer found.</div>`;
   } catch(e) { $("cList").innerHTML = `<div class="msg err">${esc(e.message)}</div>`; }
 }
@@ -1284,7 +1286,7 @@ async function custOpen(cid){
       ${c.needs_review ? `<div class="msg err">Manual review: ${esc(c.review_note || "")}. No locker or luggage hand-over until an admin clears it.
           ${ME && ME.role === "ADMIN" ? `<button class="btn alt" type="button" onclick="custReview(true)">Admin: clear review (after checking the customer)</button>` : ""}</div>` : ""}
       <div class="crow">
-        <div><img id="cfPhoto" class="cphoto big" alt="">
+        <div class="${PHOTOS() ? "" : "hidden"}"><img id="cfPhoto" class="cphoto big" alt="">
           <div class="small">${c.photo_taken_at ? "Photo " + esc(fmtT(c.photo_taken_at)) + " by " + esc(c.photo_taken_by) : "No photo yet"}</div>
           <div class="row2"><button class="btn alt" type="button" onclick="camStart()">📷 Camera</button>
             <label class="btn alt" style="margin-top:12px">🖼 File<input type="file" accept="image/*" capture="user" id="cfFile" class="hidden" onchange="photoFromFile(this)"></label></div>
@@ -1309,8 +1311,8 @@ async function custOpen(cid){
           <h2 style="margin-top:14px">2. Aadhaar visual check &amp; decision</h2>
           <div class="small">Look at the customer's Aadhaar card. Do NOT copy, photograph or type the Aadhaar number here.</div>
           <label class="check"><input type="checkbox" id="ckShown"> Customer showed the Aadhaar card</label>
-          <label class="check"><input type="checkbox" id="ckAadhaar"> Aadhaar photo matches the customer</label>
-          <label class="check"><input type="checkbox" id="ckRecent"> Recent photo (left) matches the customer</label>
+          <label class="check${PHOTOS() ? "" : " hidden"}"><input type="checkbox" id="ckAadhaar"> Aadhaar photo matches the customer</label>
+          <label class="check${PHOTOS() ? "" : " hidden"}"><input type="checkbox" id="ckRecent"> Recent photo (left) matches the customer</label>
           <div class="row2"><button class="btn ok" type="button" onclick="custDecide('APPROVE')">✔ Approve</button>
             <button class="btn alt" type="button" onclick="custDecide('REJECT')">✖ Reject</button></div>
           <input id="cfReason" maxlength="300" placeholder="Reason (needed to reject)" style="margin-top:10px">
