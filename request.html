@@ -149,11 +149,14 @@ function render(b){
     return;
   }
   S.kind = kind;
-  S.noCode = kind==="CHECKOUT" && !b.checkout_needs_code;      // 18-12-2026: check-out needs no WhatsApp code
+  S.noCode = kind==="CHECKOUT" ? !b.checkout_needs_code : !b.checkin_needs_code;   // 18-12-2026: no WhatsApp code (owner)
+  $("bCheckout").textContent = kind==="CHECKIN" ? "Ask the shop to check me in" : "Ask the shop to check me out";
   show("bSend", !S.noCode); show("bCheckout", S.noCode); if (S.noCode) show("sEnter", false);
   $("kindTitle").textContent = kind==="CHECKIN" ? "Check-in request" : "Check-out request";
   $("codeNote").textContent = S.noCode
-    ? "Tap the button to ask the shop to check you out. Staff confirm every request before the locker opens. If extra hours are due you pay at the counter."
+    ? (kind==="CHECKIN"
+        ? "Tap the button to ask the shop to check you in. Staff confirm every request before the locker opens."
+        : "Tap the button to ask the shop to check you out. Staff confirm every request before the locker opens. If extra hours are due you pay at the counter.")
     : "We send a 6-digit code on WhatsApp to the mobile number ending "+S.mobile.slice(-4)+". It works once, for this booking and this request only."
       + (kind==="CHECKOUT" ? " If extra hours are due you pay at the counter." : "");
   show("sCode", true); show("sWait", !!(was||recent));
@@ -255,7 +258,7 @@ $("bSubmit").addEventListener("click", submit);
 $("bCheckout").addEventListener("click", async () => {
   if (S.busy || !S.ref) return;
   S.busy=true; $("bCheckout").disabled=true; say("Sending your request…", "info");
-  const r = await api("/api/request/create", body({kind:"CHECKOUT", ref:S.ref, mobile:S.mobile, source:SOURCE}));
+  const r = await api("/api/request/create", body({kind:S.kind||"AUTO", ref:S.ref, mobile:S.mobile, source:SOURCE}));
   S.busy=false; $("bCheckout").disabled=false;
   if (r.net){ say("Connection lost. Checking…", "err"); await refreshNow(); return; }
   if (r.ok){ say("", ""); await refreshNow(); return; }
