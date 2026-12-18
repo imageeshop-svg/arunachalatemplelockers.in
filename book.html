@@ -123,6 +123,7 @@
 <div style="text-align:center;padding:8px 10px;background:#fff4dc;border-bottom:1px solid #f0d58f;font-size:15px">Already booked? <a href="request.html" style="color:#7a1f2b;font-weight:700">Request check-in or check-out</a> &ndash; the shop confirms every request.</div>
 <main id="main">
   <!-- LOCKER MAP (all modes) -->
+  <div id="payAlert" aria-live="polite"></div>
   <section id="t-map" role="tabpanel">
     <div class="toolbar" style="justify-content:space-between">
       <h2 data-t="mapTitle">Locker cabinet — tap a white locker</h2>
@@ -172,7 +173,13 @@
         <div><span data-t="itJumbo">Jumbo suitcase</span> <div class="price" data-p="jumbo"></div></div>
         <div class="step"><button type="button" data-k="jumbo" data-d="-1" aria-label="−">−</button><span id="jumbo" aria-live="polite">0</span><button type="button" data-k="jumbo" data-d="1" aria-label="+">+</button></div>
       </div>
-      <div class="total"><span data-t="payNow">Pay now</span><span id="total">₹0</span></div>
+      <div id="payChoiceBox" class="hidden">
+        <div style="font-weight:600;margin:12px 0 4px" data-t="payHowLbl">How will you pay?</div>
+        <label class="check" style="margin-top:4px"><input type="radio" name="payChoice" value="UPI" checked> <span data-t="payUpiOpt">UPI now (GPay / PhonePe / Paytm)</span></label>
+        <label class="check" style="margin-top:4px"><input type="radio" name="payChoice" value="CASH"> <span data-t="payCashOpt">Cash at the shop counter</span></label>
+        <div class="hint" id="cashHint"></div>
+      </div>
+      <div class="total"><span id="payNowLbl" data-t="payNow">Pay now</span><span id="total">₹0</span></div>
       <div class="small" id="hoursNote"></div>
       <button class="btn" id="bookBtn" type="submit" data-t="bookBtn">Book &amp; Pay by UPI</button>
       <div id="bookMsg"></div>
@@ -410,7 +417,12 @@ const I18N = {
   gwNote:"Secure payment by {gw}. Your locker is confirmed automatically when the payment succeeds.", testMode:" (TEST mode – no real money)",
   wShop:"Waiting for the shop to confirm your payment…", wPay:"Waiting for payment…",
   wPayBy:"Waiting for payment… Pay before {by}. If a payment fails, you can try again until then.",
-  notConf:"Payment not confirmed yet. Pay before {by}. If your payment failed, you can try again until then.",
+  notConf:"Paid already? The shop checks each UPI payment in the Paytm app and confirms it within a few minutes – please do not pay again. Not paid yet? Pay before {by}.",
+  payHowLbl:"How will you pay?", payUpiOpt:"UPI now (GPay / PhonePe / Paytm)", payCashOpt:"Cash at the shop counter",
+  cashHint:"The locker is held for {m} minutes. Come to 52 A Car Street and pay in cash before then, or the hold ends.",
+  bookBtnCash:"Book &amp; pay cash at the shop", payAtShop:"Pay at the shop",
+  heldCash:"Locker <b>{locker}</b> is held for you.<br>Come to the shop at 52 A Car Street and pay <b>{amt}</b> in cash before <b>{by}</b>.",
+  cashWait:"Waiting for you at the shop counter. Pay {amt} in cash before {by} and show this ref. After that time the locker is released.",
   payDone:"Payment done – confirming with the bank…",
   payNotDone:"Payment not completed{why}. You can try again until {by}.", payFailed:"Payment failed{why}. You can try again until {by}.",
   checkedIn:"Checked in at {t}. Locker {locker} is yours for {h} hours. Keep ref {ref} for collection.",
@@ -471,7 +483,12 @@ const I18N = {
   gwNote:"{gw} மூலம் பாதுகாப்பான கட்டணம். பணம் செலுத்தியதும் உங்கள் லாக்கர் தானாக உறுதிசெய்யப்படும்.", testMode:" (சோதனை முறை – உண்மையான பணம் இல்லை)",
   wShop:"உங்கள் கட்டணத்தைக் கடை உறுதிசெய்யக் காத்திருக்கிறது…", wPay:"பணத்திற்காகக் காத்திருக்கிறது…",
   wPayBy:"பணத்திற்காகக் காத்திருக்கிறது… {by}-க்கு முன் செலுத்துங்கள். கட்டணம் தோல்வியடைந்தால், அதுவரை மீண்டும் முயற்சிக்கலாம்.",
-  notConf:"கட்டணம் இன்னும் உறுதிசெய்யப்படவில்லை. {by}-க்கு முன் செலுத்துங்கள். கட்டணம் தோல்வியடைந்திருந்தால், அதுவரை மீண்டும் முயற்சிக்கலாம்.",
+  notConf:"ஏற்கனவே பணம் செலுத்திவிட்டீர்களா? கடை ஒவ்வொரு UPI கட்டணத்தையும் Paytm-இல் சரிபார்த்து சில நிமிடங்களில் உறுதிசெய்யும் – மீண்டும் செலுத்த வேண்டாம். இன்னும் செலுத்தவில்லையா? {by}-க்கு முன் செலுத்துங்கள்.",
+  payHowLbl:"எப்படி பணம் செலுத்துவீர்கள்?", payUpiOpt:"இப்போது UPI (GPay / PhonePe / Paytm)", payCashOpt:"கடை கவுண்டரில் ரொக்கம்",
+  cashHint:"லாக்கர் {m} நிமிடங்கள் உங்களுக்காக வைக்கப்படும். அதற்குள் 52 A தேரடி தெருவுக்கு வந்து ரொக்கமாகச் செலுத்துங்கள்; இல்லையெனில் முன்பதிவு முடிந்துவிடும்.",
+  bookBtnCash:"முன்பதிவு செய்து கடையில் ரொக்கம் செலுத்து", payAtShop:"கடையில் செலுத்த",
+  heldCash:"லாக்கர் <b>{locker}</b> உங்களுக்காக வைக்கப்பட்டுள்ளது.<br>52 A தேரடி தெருவில் உள்ள கடைக்கு வந்து <b>{by}</b>-க்கு முன் <b>{amt}</b> ரொக்கமாகச் செலுத்துங்கள்.",
+  cashWait:"கடை கவுண்டரில் உங்களுக்காகக் காத்திருக்கிறோம். {by}-க்கு முன் {amt} ரொக்கமாகச் செலுத்தி இந்த எண்ணைக் காட்டுங்கள். அந்த நேரத்திற்குப் பிறகு லாக்கர் விடுவிக்கப்படும்.",
   payDone:"பணம் செலுத்தப்பட்டது – வங்கியுடன் உறுதிசெய்கிறோம்…",
   payNotDone:"கட்டணம் முடிவடையவில்லை{why}. {by} வரை மீண்டும் முயற்சிக்கலாம்.", payFailed:"கட்டணம் தோல்வியடைந்தது{why}. {by} வரை மீண்டும் முயற்சிக்கலாம்.",
   checkedIn:"{t}-க்கு செக்-இன் செய்யப்பட்டது. லாக்கர் {locker} {h} மணி நேரத்திற்கு உங்களுடையது. உடைமைகளை எடுக்க முன்பதிவு எண் {ref}-ஐ வைத்திருங்கள்.",
@@ -532,7 +549,12 @@ const I18N = {
   gwNote:"{gw} ద్వారా సురక్షిత చెల్లింపు. చెల్లింపు విజయవంతమైనప్పుడు మీ లాకర్ ఆటోమేటిక్‌గా నిర్ధారించబడుతుంది.", testMode:" (టెస్ట్ మోడ్ – నిజమైన డబ్బు కాదు)",
   wShop:"మీ చెల్లింపును దుకాణం నిర్ధారించే వరకు వేచి ఉంది…", wPay:"చెల్లింపు కోసం వేచి ఉంది…",
   wPayBy:"చెల్లింపు కోసం వేచి ఉంది… {by}లోపు చెల్లించండి. చెల్లింపు విఫలమైతే, అప్పటివరకు మళ్లీ ప్రయత్నించవచ్చు.",
-  notConf:"చెల్లింపు ఇంకా నిర్ధారించబడలేదు. {by}లోపు చెల్లించండి. చెల్లింపు విఫలమైతే, అప్పటివరకు మళ్లీ ప్రయత్నించవచ్చు.",
+  notConf:"ఇప్పటికే చెల్లించారా? దుకాణం ప్రతి UPI చెల్లింపును Paytmలో చూసి కొన్ని నిమిషాల్లో నిర్ధారిస్తుంది – దయచేసి మళ్లీ చెల్లించవద్దు. ఇంకా చెల్లించలేదా? {by}లోపు చెల్లించండి.",
+  payHowLbl:"ఎలా చెల్లిస్తారు?", payUpiOpt:"ఇప్పుడే UPI (GPay / PhonePe / Paytm)", payCashOpt:"దుకాణం కౌంటర్‌లో నగదు",
+  cashHint:"లాకర్ {m} నిమిషాలు మీ కోసం ఉంచబడుతుంది. ఆలోపు 52 A రథ వీధికి వచ్చి నగదు చెల్లించండి, లేకపోతే బుకింగ్ ముగుస్తుంది.",
+  bookBtnCash:"బుక్ చేసి దుకాణంలో నగదు చెల్లించండి", payAtShop:"దుకాణంలో చెల్లించాలి",
+  heldCash:"లాకర్ <b>{locker}</b> మీ కోసం ఉంచబడింది.<br>52 A రథ వీధిలోని దుకాణానికి వచ్చి <b>{by}</b>లోపు <b>{amt}</b> నగదు చెల్లించండి.",
+  cashWait:"దుకాణం కౌంటర్‌లో మీ కోసం ఎదురుచూస్తున్నాం. {by}లోపు {amt} నగదు చెల్లించి ఈ రెఫ్ చూపించండి. ఆ సమయం తర్వాత లాకర్ విడుదల అవుతుంది.",
   payDone:"చెల్లింపు పూర్తయింది – బ్యాంక్‌తో నిర్ధారిస్తున్నాము…",
   payNotDone:"చెల్లింపు పూర్తి కాలేదు{why}. {by} వరకు మళ్లీ ప్రయత్నించవచ్చు.", payFailed:"చెల్లింపు విఫలమైంది{why}. {by} వరకు మళ్లీ ప్రయత్నించవచ్చు.",
   checkedIn:"{t}కి చెక్-ఇన్ అయింది. లాకర్ {locker} {h} గంటలు మీది. వస్తువులు తీసుకోవడానికి బుకింగ్ నంబర్ {ref} ఉంచుకోండి.",
@@ -665,7 +687,7 @@ function msg(el, cls, text){ $(el).innerHTML = text ? `<div class="msg ${cls}">$
 async function loadCabinet(){
   try {
     cab = await api("/api/cabinet");
-    drawGrid(); renderPrices(); applyMode(); otpSync();
+    drawGrid(); renderPrices(); applyMode(); otpSync(); payAlert(cab);
     $("freeCount").textContent = t("freeCount", {free: cab.free, total: cab.total});
     if (!STAFF && !cab.open_now) msg("notice","info",t("closedNote"));
     else if (STAFF && cab.payment_exceptions) msg("notice","err",`⚠ ${cab.payment_exceptions} online payment(s) need action – open 📋 All Bookings and use “Assign locker”, or refund in the payment gateway (Cashfree / Razorpay).`);
@@ -675,6 +697,34 @@ async function loadCabinet(){
     msg("notice","err", STAFF ? "Cannot reach the locker server." : t("offline"));
   }
 }
+/* 18-12-2026: staff alert - website / app bookings waiting for payment (manual UPI or cash at the counter).
+   Shown above every tab; a short beep when a new one arrives. Online-gateway bookings confirm themselves. */
+let payAlertSeen = null;
+function payAlertBeep(){
+  try { const a = new (window.AudioContext || window.webkitAudioContext)(), o = a.createOscillator(), g = a.createGain();
+        o.frequency.value = 880; g.gain.value = 0.15; o.connect(g); g.connect(a.destination); o.start(); o.stop(a.currentTime + 0.4);
+        setTimeout(() => a.close(), 1000); } catch(e) {}
+}
+function payAlert(c){
+  if (!STAFF || !c || !$("payAlert")) return;
+  const w = c.lockers.map(l => l.booking).filter(b => b && b.status === "PENDING_PAYMENT" && b.source !== "SHOP"
+                                                    && (!b.pay_mode || b.pay_mode === "manual"));
+  const refs = w.map(b => b.ref);
+  if (payAlertSeen && refs.some(r => !payAlertSeen.includes(r))) payAlertBeep();
+  payAlertSeen = refs;
+  $("payAlert").innerHTML = !w.length ? "" : `<div class="msg err"><b>💰 ${w.length} online booking${w.length > 1 ? "s" : ""} waiting for payment</b>`
+    + w.map(b => `<div style="margin-top:6px">${esc(b.ref)} · ${esc(b.locker_no)} · ${rupee(b.amount)} · ${esc(b.visitor_name)} · `
+        + (b.pay_choice === "CASH" ? "💵 will pay CASH at the counter" : "📱 UPI – check the Paytm app")
+        + ` · until ${esc(String(b.expires_at || "").slice(11,16))} <button class="btn" type="button" style="display:inline-block;width:auto;margin:0 0 0 6px;padding:2px 12px;font-size:14px" onclick="payAlertOpen('${esc(b.locker_no)}')">Open</button></div>`).join("")
+    + `</div>`;
+}
+async function payAlertOpen(no){
+  showTab("map"); await loadCabinet();
+  const l = cab && cab.lockers.find(x => x.locker_no === no); if (l) tapLocker(l);
+}
+if (STAFF) setInterval(async () => {          // the map tab refreshes itself; on other tabs check here
+  if ($("t-map").classList.contains("hidden")) { try { payAlert(await api("/api/cabinet")); } catch(e) {} }
+}, 15000);
 /* re-translate the map notes after a language change (no new server request) */
 function showCabinetNotes(){
   $("freeCount").textContent = t("freeCount", {free: cab.free, total: cab.total});
@@ -721,7 +771,9 @@ function tapLocker(l){
   const items = itemText(b);
   let html = `<div class="card"><h2>${esc(l.locker_no)} · ${esc(b.status)}</h2>
     <div>${esc(b.visitor_name)} · ${esc(b.phone)} · <span class="tag">${esc(b.source)}</span>${b.customer_id ? ` · <a href="#" onclick="event.preventDefault();custOpen('${esc(b.customer_id)}');showTab('cust')">${esc(b.customer_id)}</a>` : ""}</div>
-    <div class="small">Ref ${esc(b.ref)} · ${esc(items)} · Paid ${rupee(b.amount)} · Booked ${esc(b.created_at.slice(11,16))}</div>`;
+    <div class="small">Ref ${esc(b.ref)} · ${esc(items)} · Paid ${rupee(b.amount)} · Booked ${esc(b.created_at.slice(11,16))}</div>`
+    + (b.status === "PENDING_PAYMENT" && b.pay_choice === "CASH"
+       ? `<div class="msg info">💵 Customer chose to pay CASH at the counter – held until ${esc(String(b.expires_at || "").slice(11,16))}.</div>` : "");
   if (b.status === "PENDING_PAYMENT" && b.pay_mode && b.pay_mode !== "manual"){
     const gwn = b.pay_mode === "cashfree" ? "Cashfree" : "Razorpay";
     html += `<div class="msg info">⏳ Waiting for online payment of ${rupee(b.amount)} (${gwn}${b.pay_test ? " TEST" : ""}) – pay by ${esc((b.expires_at||"").slice(11,16))}. It confirms automatically; no button needed.</div>
@@ -749,7 +801,23 @@ function renderPrices(){
   $("total").textContent = rupee(counts.bags*t.bag + counts.helmets*t.helmet + counts.jumbo*t.jumbo);
   document.querySelectorAll("[data-p]").forEach(el => el.textContent = window.t("forHours", {price: rupee(t[el.dataset.p]), h: cab.base_hours}));
   $("hoursNote").textContent = window.t("hoursNote", {h: cab.base_hours, x: t.extra_hour});
+  payChoiceSync();
 }
+/* 18-12-2026: website / app customers may choose to pay cash at the shop counter (server: cash_at_counter). */
+function payChoice(){
+  const r = document.querySelector('input[name="payChoice"]:checked');
+  return (!STAFF && cab && cab.cash_at_counter === true && r) ? r.value : "UPI";
+}
+function payChoiceSync(){
+  if (!$("payChoiceBox")) return;
+  const on = !STAFF && !!cab && cab.cash_at_counter === true, cash = payChoice() === "CASH";
+  $("payChoiceBox").classList.toggle("hidden", !on);
+  $("cashHint").textContent = cash ? t("cashHint", {m: cab.cash_hold_minutes || 30}) : "";
+  if (STAFF) return;
+  $("bookBtn").dataset.t = cash ? "bookBtnCash" : "bookBtn"; $("bookBtn").innerHTML = t($("bookBtn").dataset.t);
+  $("payNowLbl").dataset.t = cash ? "payAtShop" : "payNow"; $("payNowLbl").innerHTML = t($("payNowLbl").dataset.t);
+}
+document.querySelectorAll('input[name="payChoice"]').forEach(r => r.addEventListener("change", payChoiceSync));
 document.querySelectorAll(".step button").forEach(b => b.addEventListener("click", () => {
   const sum = counts.bags + counts.helmets + counts.jumbo, d = +b.dataset.d;
   if (d > 0 && cab && sum >= cab.max_items) return;
@@ -770,7 +838,7 @@ $("bookForm").addEventListener("submit", async ev => {
     const body = (STAFF && cpSel) ? {locker_no:selected, customer_id:cpSel.customer_id, photo_checked:true,
                                      aadhaar_last4:$("aadhaar").value.trim(), ...counts}
                : {locker_no:selected, name:$("name").value.trim(), mobile:$("mobile").value.trim(),
-                  aadhaar_last4: STAFF ? $("aadhaar").value.trim() : "", source: SOURCE, ...counts};
+                  aadhaar_last4: STAFF ? $("aadhaar").value.trim() : "", source: SOURCE, pay_choice: payChoice(), ...counts};
     if (otpTok && otpFor === otpPhone()) body.otp_token = otpTok;
     const d = await api("/api/book", body);
     otpClear();                                   // single use
@@ -779,7 +847,7 @@ $("bookForm").addEventListener("submit", async ev => {
   $("bookBtn").disabled = false;
 });
 function renderHeld(){
-  $("heldP").innerHTML = t("held", {locker: esc($("pLocker").textContent), amt: esc($("pAmt").textContent), by: esc($("pBy").textContent)});
+  $("heldP").innerHTML = t(cur && cur.cash ? "heldCash" : "held", {locker: esc($("pLocker").textContent), amt: esc($("pAmt").textContent), by: esc($("pBy").textContent)});
 }
 function payOnlineText(){
   $("rzpLbl").textContent = t("payOnline", {amt: $("rzpAmt").textContent});
@@ -787,20 +855,27 @@ function payOnlineText(){
   $("gwP").textContent = t("gwNote", {gw});
 }
 function showPay(d, mobile, noAutoOpen){
-  cur = {ref:d.ref, mobile};
+  cur = {ref:d.ref, mobile, cash: !!d.cash};
   $("bookForm").classList.add("hidden"); $("pay").classList.remove("hidden");
   $("pRef").textContent = d.ref; $("pLocker").textContent = d.locker_no; $("pAmt").textContent = rupee(d.amount);
   $("pBy").textContent = d.pay_before; renderHeld();
   payable = true; rzp = d.razorpay || null; cf = d.cashfree || null;
   $("payOpts").classList.remove("hidden"); $("paidBox").classList.add("hidden");
   const online = !!(rzp || cf);
-  $("upiOpts").classList.toggle("hidden", online); $("rzpOpts").classList.toggle("hidden", !online);
+  $("upiOpts").classList.toggle("hidden", online || cur.cash); $("rzpOpts").classList.toggle("hidden", !online);
   if (online){
     $("rzpAmt").textContent = rupee(d.amount); payOnlineText(); $("upiBtn").removeAttribute("href"); $("qr").innerHTML = "";
     $("payStatus").className = "msg info"; $("payStatus").textContent = t("wPay");
     $("staffPayBtns").classList.add("hidden");          // no manual button: the gateway confirms it
     if (STAFF){ const sb = $("staffPayBtns"); sb.classList.remove("hidden"); sb.querySelector(".btn.ok").classList.add("hidden"); }
     if (!noAutoOpen) openCheckout();
+  } else if (cur.cash){          // customer chose cash at the counter: no QR, no UPI link
+    $("upiBtn").removeAttribute("href"); $("qr").innerHTML = "";
+    $("payStatus").className = "msg info";
+    $("payStatus").textContent = STAFF ? "Customer will pay CASH at the counter. Press Cash received when paid."
+                                       : t("cashWait", {amt: rupee(d.amount), by: d.pay_before});
+    $("staffPayBtns").classList.toggle("hidden", !STAFF);
+    if (STAFF) $("staffPayBtns").querySelector(".btn.ok").classList.remove("hidden");
   } else {
     $("pUpi").textContent = d.upi_id; $("upiBtn").href = d.upi_link;
     try { const q = qrcode(0,"M"); q.addData(d.upi_link); q.make(); $("qr").innerHTML = q.createImgTag(6,8); }
@@ -900,7 +975,7 @@ async function poll(){
       $("payStatus").textContent = t("wPayBy", {by: d.pay_before || $("pBy").textContent}); } }
     else if (d.status === "PENDING_PAYMENT"){ $("payStatus").className = "msg info"; $("payStatus").textContent = STAFF
       ? "Show this QR to the customer. Press Payment received after checking the Paytm app."
-      : t("notConf", {by: d.pay_before || $("pBy").textContent}); }
+      : t(cur.cash || d.cash ? "cashWait" : "notConf", {by: d.pay_before || $("pBy").textContent, amt: rupee(d.amount)}); }
     const paid = d.status === "ACTIVE" || d.status === "CHECKED_OUT";
     if (paid) $("staffPayBtns").classList.add("hidden");
     if (d.status === "ACTIVE" && d.checkin_at){
