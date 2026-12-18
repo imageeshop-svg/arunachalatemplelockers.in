@@ -300,7 +300,7 @@
       <div class="toolbar"><div style="flex:1"><label for="cQuery">Mobile, customer ID or name (empty = pending registrations first)</label>
         <input id="cQuery" maxlength="40" autocomplete="off" onkeydown="if(event.key==='Enter'){event.preventDefault();custSearch()}"></div>
         <button class="btn" type="button" style="width:auto;margin:0" onclick="custSearch()">Find</button>
-        <button class="btn alt" type="button" style="width:auto;margin:0" onclick="custNew()">+ New customer (walk-in)</button></div>
+        <button class="btn alt hidden" type="button" style="width:auto;margin:0" onclick="custNew()">+ New customer (walk-in)</button><!-- 18-12-2026 owner: removed; new and old customers are treated the same --></div>
       <div id="cList" class="clist"></div>
     </div>
     <div id="cProfile"></div>
