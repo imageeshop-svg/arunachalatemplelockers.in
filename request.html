@@ -1,0 +1,251 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Check-in / check-out request | Arunachala Digital Luggage Lockers</title>
+<style>
+  :root{--bg:#fbf7f0;--panel:#fff;--ink:#2a1a14;--muted:#5f4f46;--line:#eadfd2;--maroon:#7a1f2b;--saffron:#f4b942;--ok:#2e7d4f}
+  *{box-sizing:border-box}
+  body{margin:0;font-family:Inter,"Segoe UI",system-ui,sans-serif;background:var(--bg);color:var(--ink);font-size:16px;line-height:1.5}
+  :focus-visible{outline:3px solid var(--saffron);outline-offset:2px}
+  header{background:var(--maroon);color:#fff;padding:10px 14px}
+  header a{color:#fff;text-decoration:none;display:block;max-width:1000px;margin:0 auto}
+  header h1{margin:0;font-size:clamp(16px,3.2vw,22px)} header .sub{color:var(--saffron);font-size:13px;font-weight:600}
+  main{padding:14px;max-width:560px;margin:0 auto}
+  h2{color:var(--maroon);font-size:19px;margin:6px 0}
+  .card{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:16px;margin:14px 0}
+  label{display:block;font-weight:600;margin:12px 0 4px;font-size:15px}
+  input{width:100%;padding:11px;font-size:16px;border-radius:8px;border:1.5px solid #b9a99c;background:#fff;color:var(--ink)}
+  input.code{letter-spacing:6px;font-size:22px;text-align:center}
+  .hint{font-size:13px;color:var(--muted);margin-top:3px}
+  .btn{display:block;width:100%;min-height:48px;padding:13px;font:inherit;font-size:16px;font-weight:700;border:0;border-radius:10px;background:var(--maroon);color:#fff;margin-top:12px;cursor:pointer}
+  .btn.alt{background:transparent;border:2px solid var(--maroon);color:var(--maroon)} .btn:disabled{opacity:.5;cursor:default}
+  .msg{padding:10px 12px;border-radius:8px;margin-top:10px;font-size:15px}
+  .err{background:#fde8ea;color:#8a1c2b;border:1px solid #f3b7bf} .info{background:#fff4dc;color:#5c3d00;border:1px solid #f0d58f} .good{background:#e5f5ea;color:#1d5e33;border:1px solid #a9dcb8}
+  .ref{font-family:ui-monospace,Consolas,monospace;font-size:28px;font-weight:800;letter-spacing:2px;color:var(--maroon)}
+  .hidden{display:none} .muted{color:var(--muted)}
+  footer{max-width:560px;margin:0 auto;padding:0 14px 30px;font-size:14px;color:var(--muted)}
+  footer a{color:var(--maroon)}
+</style>
+</head>
+<body>
+<header><a href="index.html"><h1>Arunachala Digital Luggage Lockers</h1><div class="sub">Check-in / check-out request · 52 A Car Street, Tiruvannamalai</div></a></header>
+<main id="main">
+  <h2>Ask the shop to check you in or out</h2>
+  <p class="muted" style="margin:0">You need a new WhatsApp code for every request. Staff confirm every request, and nothing opens and no money is taken until staff accept. Requests are accepted only during shop hours (7 AM – 9 PM).</p>
+
+  <!-- Step 0: find the booking -->
+  <section class="card" id="sFind">
+    <label for="ref">Booking reference</label>
+    <input id="ref" autocomplete="off" autocapitalize="characters" maxlength="12" inputmode="text">
+    <label for="mobile">Mobile number used for the booking</label>
+    <input id="mobile" autocomplete="tel" inputmode="numeric" maxlength="16">
+    <div class="hint">Works for a booking made on the website, in the app or at the shop.</div>
+    <button class="btn" id="bFind" type="button">Find my booking</button>
+  </section>
+
+  <div id="note" role="status" aria-live="polite"></div>
+
+  <!-- Booking summary -->
+  <section class="card hidden" id="sBooking">
+    <div class="muted">Booking reference</div><div class="ref" id="vRef"></div>
+    <div id="vInfo" class="muted"></div>
+  </section>
+
+  <!-- Step 1: code -->
+  <section class="card hidden" id="sCode">
+    <h2 id="kindTitle"></h2>
+    <p class="muted" id="codeNote" style="margin:0"></p>
+    <button class="btn" id="bSend" type="button">Send code on WhatsApp</button>
+    <div id="sEnter" class="hidden">
+      <label for="code">6-digit code from WhatsApp</label>
+      <input id="code" class="code" inputmode="numeric" autocomplete="one-time-code" maxlength="6">
+      <button class="btn" id="bSubmit" type="button" disabled>Send request to the shop</button>
+    </div>
+  </section>
+
+  <!-- Waiting / result -->
+  <section class="card hidden" id="sWait">
+    <div class="msg info" id="waitMsg"></div>
+    <div class="hint" id="waitLeft"></div>
+    <button class="btn alt" id="bRefresh" type="button">Check status now</button>
+  </section>
+</main>
+<footer>Help Desk No. Sridhar <a href="tel:+919487229128">+91 94872 29128</a> – Sadhasivam <a href="tel:+918838075040">+91 88380 75040</a>, or visit the shop. <a href="book.html">Back to booking</a></footer>
+
+<script>
+"use strict";
+// Booking server address (the same one book.html uses).
+/* Live server address. For local testing add &api=http://127.0.0.1:19780 - accepted ONLY for 127.0.0.1 / localhost over http, anything else is ignored. */
+const API = (() => {
+  try { const u = new URL(new URLSearchParams(location.search).get("api") || "");
+        if (u.protocol === "http:" && (u.hostname === "127.0.0.1" || u.hostname === "localhost")) return u.origin; } catch(e) {}
+  return "https://book.arunachalatemplelockers.in";
+})();
+// keep the test address when going back to the booking page
+document.addEventListener("DOMContentLoaded", () => { if (API.startsWith("http://"))
+  document.querySelectorAll('a[href="book.html"]').forEach(a => a.href = "book.html?api=" + encodeURIComponent(API)); });
+const SOURCE = "WEB";
+const POLL_MS = 5000;
+const $ = id => document.getElementById(id);
+const S = {ref:"", mobile:"", kind:null, codeSent:false, locked:false, busy:false, wait:0, waitT:null, pollT:null, tickT:null, pending:null};
+
+function say(text, cls){ const n=$("note"); n.textContent=""; if(!text) return; const d=document.createElement("div"); d.className="msg "+cls; d.textContent=text; n.appendChild(d); }   // textContent only: server text is never HTML
+function show(id, on){ $(id).classList.toggle("hidden", !on); }
+function digits(s){ return String(s||"").replace(/\D/g,""); }
+function istDate(s){ if(!s) return null; const d=new Date(String(s).replace(" ","T")+"+05:30"); return isNaN(d)?null:d; }
+function mmss(sec){ sec=Math.max(0,sec|0); return String(Math.floor(sec/60)).padStart(2,"0")+":"+String(sec%60).padStart(2,"0"); }
+
+async function api(path, opt){
+  try{
+    const r = await fetch(API+path, Object.assign({cache:"no-store", headers:{"Accept":"application/json","Content-Type":"application/json"}}, opt));
+    let j = {}; try{ j = await r.json(); }catch(e){}
+    return {ok:r.ok, code:r.status, j};
+  }catch(e){ return {net:true}; }       // never re-sent automatically: a code is single use
+}
+const body = o => ({method:"POST", body:JSON.stringify(o)});
+function reqBody(extra){ return Object.assign({kind:S.kind, ref:S.ref, mobile:S.mobile, source:SOURCE}, extra||{}); }
+
+function stopTimers(){ clearTimeout(S.pollT); clearInterval(S.waitT); clearInterval(S.tickT); S.pollT=S.waitT=S.tickT=null; }
+function resetCode(){ $("code").value=""; S.codeSent=false; show("sEnter", false); $("bSubmit").disabled=true; }
+
+async function findBooking(){
+  const ref = $("ref").value.trim().toUpperCase().replace(/[^A-Z0-9]/g,"");
+  const mobile = digits($("mobile").value).slice(-10);
+  if (ref.length < 6 || mobile.length !== 10){ say("Enter the booking reference and the 10-digit mobile number.", "err"); return; }
+  stopTimers(); resetCode(); S.ref=ref; S.mobile=mobile; S.kind=null; S.locked=false;
+  show("sBooking", false); show("sCode", false); show("sWait", false);
+  $("bFind").disabled = true; say("Checking your booking…", "info");
+  const r = await api("/api/request/status?ref="+encodeURIComponent(ref)+"&mobile="+encodeURIComponent(mobile));
+  $("bFind").disabled = false;
+  if (r.net){ say("No internet connection. Please check and try again.", "err"); return; }
+  if (!r.ok){ say((r.j && r.j.error) || "Could not check the booking. Please try again.", "err"); return; }
+  render(r.j);
+}
+
+// Which request this booking can take, from the SERVER state (shared by the shop, the website and the app).
+function kindFor(b){ return b.booking_status==="ACTIVE" ? (b.checkin_at ? "CHECKOUT" : "CHECKIN") : null; }
+
+function render(b){
+  const req = b.request || null;
+  $("vRef").textContent = b.ref || S.ref;
+  $("vInfo").textContent = b.locker_no ? "Locker "+b.locker_no : "";
+  show("sBooking", true);
+  const kind = kindFor(b);
+  if (req && req.status==="PENDING"){ S.kind=req.kind; S.pending=req; showWaiting(req, b); startPolling(); say("", ""); return; }
+  const was = S.pending; S.pending=null;
+  const recent = req && (()=>{ const e=istDate(req.expires_at); return e && (Date.now()-e.getTime()) < 30*60000; })();
+  if (req && (was || recent) && req.kind===(S.kind||req.kind) && req.status!=="PENDING"){ showResult(req, b); if (req.status==="DONE") return; }
+  if (!kind){
+    show("sCode", false);
+    if (b.booking_status==="CHECKED_OUT") { if (!(req && req.status==="DONE")) say("This booking is completed.", "good"); balanceNote(b); }
+    else if (b.booking_status==="PENDING_PAYMENT") say("This booking is still waiting for payment.", "info");
+    else say("This booking cannot take a check-in or check-out request. Please ask at the shop.", "info");
+    return;
+  }
+  S.kind = kind;
+  $("kindTitle").textContent = kind==="CHECKIN" ? "Check-in request" : "Check-out request";
+  $("codeNote").textContent = "We send a 6-digit code on WhatsApp to the mobile number ending "+S.mobile.slice(-4)+". It works once, for this booking and this request only."
+    + (kind==="CHECKOUT" ? " If extra hours are due you pay at the counter." : "");
+  show("sCode", true); show("sWait", !!(was||recent));
+  updateSend();
+}
+
+function balanceNote(b){
+  if (b.booking_status==="CHECKED_OUT" && b.extra_amount>0 && !b.extra_collected)
+    say("Balance due: ₹"+b.extra_amount+". Please pay it at the counter. It stays as due until the shop records it as collected.", "info");
+}
+
+function showWaiting(req, b){
+  show("sCode", false); show("sWait", true); $("bRefresh").classList.remove("hidden");
+  $("waitMsg").className="msg info"; $("waitMsg").textContent="Waiting for the shop to confirm your "+(req.kind==="CHECKIN"?"check-in":"check-out")+" request. Nothing opens and no money is taken until staff accept.";
+  clearInterval(S.tickT);
+  const tick=()=>{ const e=istDate(req.expires_at); $("waitLeft").textContent = e ? "The request stays open for "+mmss((e.getTime()-Date.now())/1000)+" more. You can close this page and come back." : ""; };
+  tick(); S.tickT=setInterval(tick,1000);
+}
+
+function showResult(req, b){
+  stopTimers(); show("sWait", true); $("bRefresh").classList.add("hidden"); $("waitLeft").textContent="";
+  const m=$("waitMsg");
+  if (req.status==="DONE"){ m.className="msg good"; m.textContent = req.kind==="CHECKIN" ? "✅ The shop has checked you in." : "✅ The shop has checked you out."; show("sCode", false); balanceNote(b); }
+  else if (req.status==="REJECTED"){ m.className="msg err"; m.textContent="The shop did not accept this request. "+(req.reason||""); }
+  else if (req.status==="EXPIRED"){ m.className="msg info"; m.textContent="The shop did not answer in time, so the request closed. You can send a new request with a new code, or come to the counter."; }
+  else { m.className="msg info"; m.textContent="This request was closed because your booking changed at the counter."; }
+}
+
+function startPolling(){
+  clearTimeout(S.pollT);
+  S.pollT = setTimeout(async function once(){
+    const r = await api("/api/request/status?ref="+encodeURIComponent(S.ref)+"&mobile="+encodeURIComponent(S.mobile));
+    if (r.ok){ render(r.j); if (S.pending) S.pollT=setTimeout(once, POLL_MS); }
+    else S.pollT=setTimeout(once, POLL_MS*3);
+  }, POLL_MS);
+}
+
+function startWait(sec){
+  clearInterval(S.waitT); S.wait=Math.max(0, sec|0); updateSend();
+  S.waitT=setInterval(()=>{ S.wait=Math.max(0,S.wait-1); updateSend(); if(!S.wait) clearInterval(S.waitT); },1000);
+}
+function updateSend(){
+  const b=$("bSend");
+  b.disabled = S.busy || S.wait>0;
+  b.textContent = S.busy ? "Please wait…" : S.locked ? "Too many wrong codes – try again in about "+Math.ceil(S.wait/60)+" min"
+    : S.wait>0 ? "Send again in "+S.wait+" s" : S.codeSent ? "Send a new code" : "Send code on WhatsApp";
+}
+
+async function sendCode(){
+  if (S.busy || S.wait>0 || !S.kind) return;
+  S.busy=true; updateSend(); $("code").value=""; say("", "");
+  const r = await api("/api/request/otp/send", body(reqBody()));
+  S.busy=false;
+  if (r.net){ say("No internet connection. Please try again.", "err"); updateSend(); return; }
+  if (r.ok){
+    S.codeSent=true; S.locked=false; show("sEnter", true); $("code").focus();
+    say("Code sent on WhatsApp to "+S.mobile+". It is valid for "+(r.j.valid_minutes||15)+" minutes.", "info");
+    startWait(r.j.resend_after||60); return;
+  }
+  S.locked = !!(r.j&&r.j.locked);
+  say((r.j&&r.j.error)||"Could not send the code. Please try again.", "err");
+  if (r.j && r.j.retry_after) startWait(r.j.retry_after); else updateSend();
+  if (r.code===409) refreshNow();       // "a request is already waiting": show it
+}
+
+async function submit(){
+  if (S.busy || !S.kind) return;
+  const code = digits($("code").value);
+  if (code.length!==6){ say("Enter the 6-digit code from WhatsApp.", "err"); return; }
+  S.busy=true; $("bSubmit").disabled=true; $("code").value=""; say("Sending your request…", "info");   // the code is used once: clear it now
+  const r = await api("/api/request/create", body(reqBody({code})));
+  S.busy=false;
+  if (r.net){
+    say("Connection lost. Your request may or may not have been sent. Checking…", "err");
+    const s = await api("/api/request/status?ref="+encodeURIComponent(S.ref)+"&mobile="+encodeURIComponent(S.mobile));
+    if (s.ok && s.j.request && s.j.request.status==="PENDING"){ say("", ""); render(s.j); return; }
+    resetCode(); say(s.ok ? "Your request was not sent. Please ask for a new code and try again." : "No internet. Your request may or may not have been sent. Tap “Find my booking” before asking again.", "err"); updateSend(); return;
+  }
+  if (r.ok){ say("", ""); resetCode(); clearInterval(S.waitT); S.wait=0; await refreshNow(); return; }
+  const tries = (r.j && typeof r.j.tries_left==="number") ? " ("+r.j.tries_left+(r.j.tries_left===1?" try":" tries")+" left)" : "";
+  say(((r.j&&r.j.error)||"The request was refused.")+tries, "err");
+  if (r.code===401){ show("sEnter", true); $("bSubmit").disabled=true; }
+  else { resetCode(); if (r.j && r.j.locked){ S.locked=true; if (r.j.retry_after) startWait(r.j.retry_after); } }
+  updateSend();
+}
+
+async function refreshNow(){
+  const r = await api("/api/request/status?ref="+encodeURIComponent(S.ref)+"&mobile="+encodeURIComponent(S.mobile));
+  if (r.ok) render(r.j);
+}
+
+$("bFind").addEventListener("click", findBooking);
+$("bSend").addEventListener("click", sendCode);
+$("bSubmit").addEventListener("click", submit);
+$("bRefresh").addEventListener("click", refreshNow);
+$("code").addEventListener("input", e=>{ e.target.value=digits(e.target.value).slice(0,6); $("bSubmit").disabled = e.target.value.length!==6 || S.busy; });
+$("ref").addEventListener("input", e=>{ e.target.value=e.target.value.toUpperCase().replace(/[^A-Z0-9]/g,""); });
+$("mobile").addEventListener("keydown", e=>{ if(e.key==="Enter") findBooking(); });
+{ const p=new URLSearchParams(location.search).get("ref"); if(p) $("ref").value=p.toUpperCase().replace(/[^A-Z0-9]/g,"").slice(0,12); }   // ref only; the mobile number never goes in a link
+</script>
+</body>
+</html>

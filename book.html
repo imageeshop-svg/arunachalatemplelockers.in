@@ -120,6 +120,7 @@
   </div>
 </header>
 <nav id="tabs" role="tablist" aria-label="Locker pages"></nav>
+<div style="text-align:center;padding:8px 10px;background:#fff4dc;border-bottom:1px solid #f0d58f;font-size:15px">Already booked? <a href="request.html" style="color:#7a1f2b;font-weight:700">Request check-in or check-out</a> &ndash; the shop confirms every request.</div>
 <main id="main">
   <!-- LOCKER MAP (all modes) -->
   <section id="t-map" role="tabpanel">
@@ -361,13 +362,21 @@
   </div>
 </div>
 
-<div class="foot" id="foot"><span data-t="footHelp">Need help? Call</span> <a href="tel:+918838075040">88380 75040</a> · <a href="index.html" data-t="footHome">Home</a> · <a href="index.html#faq" data-t="footFaq">FAQ</a></div>
+<div class="foot" id="foot"><span data-t="footHelp">Help Desk No.</span> Sridhar <a href="tel:+919487229128">94872 29128</a> – Sadhasivam <a href="tel:+918838075040">88380 75040</a> · <a href="index.html" data-t="footHome">Home</a> · <a href="index.html#faq" data-t="footFaq">FAQ</a></div>
 
 <script>
 /* ONE screen for every channel. MODE is "public" on the website/app; the shop PC server swaps it to "staff". */
 const MODE = "public";
 const STAFF = MODE === "staff";
-const API = STAFF ? "" : "https://book.arunachalatemplelockers.in";
+/* Live server address. For local testing add ?api=http://127.0.0.1:19780 - accepted ONLY for 127.0.0.1 / localhost over http, anything else is ignored. */
+const API = STAFF ? "" : (() => {
+  try { const u = new URL(new URLSearchParams(location.search).get("api") || "");
+        if (u.protocol === "http:" && (u.hostname === "127.0.0.1" || u.hostname === "localhost")) return u.origin; } catch(e) {}
+  return "https://book.arunachalatemplelockers.in";
+})();
+// keep the test address when moving to the request page
+document.addEventListener("DOMContentLoaded", () => { if (API.startsWith("http://"))
+  document.querySelectorAll('a[href="request.html"]').forEach(a => a.href = "request.html?api=" + encodeURIComponent(API)); });
 const SOURCE = (new URLSearchParams(location.search).get("source") || "").toUpperCase() === "APP" ? "APP" : "WEB";
 
 let cab = null, selected = null, cur = null, pollTimer = null, lastStatus = null, lastRows = {}, lateRef = null;
@@ -385,7 +394,7 @@ const I18N = {
   sizeM:"Medium", sizeL:"Large", sizeXL:"Extra large",
   freeCount:"Free: {free} of {total}",
   closedNote:"Online booking is open 7 AM – 9 PM. You can still view the lockers.",
-  offline:"Online booking is unavailable right now. Please visit the shop at 52 A Car Street or call 8838075040.",
+  offline:"Online booking is unavailable right now. Please visit the shop at 52 A Car Street or call 9487229128 (Sridhar) / 8838075040 (Sadhasivam).",
   taken:"Locker {locker} is taken. Please choose a white (free) locker.",
   bookTitle:"Book a locker", lockerLbl:"Locker:", tapMap:"tap a locker on the map", pickBtn:"🗺 Choose a locker on the map",
   nameLbl:"Name", mobLbl:"Mobile number (WhatsApp)", mobHint:"Your WhatsApp receipts at check-in and check-out are sent to this number.",
@@ -408,10 +417,10 @@ const I18N = {
   confirmed:"Payment confirmed. Locker {locker} is reserved for you. Come to the shop at 52 A Car Street{by} and show ref {ref}. Your {h} hours start when the locker is opened for you.",
   byT:" by {t}",
   collected:"Collected at {t}. Thank you!",
-  noShow:"The check-in time for this booking has passed. Please call 8838075040 with ref {ref}.",
-  paidLost:"We received your payment of {amt}, but locker {locker} could not be kept for you. The shop will give you another locker or refund you – please call 8838075040 with ref {ref}.",
-  expired:"This booking has expired. If you already paid, come to the shop or call 8838075040 with ref {ref} – the shop can still confirm it.",
-  cancelled:"This booking was cancelled. If you already paid, come to the shop or call 8838075040 with ref {ref} – the shop can still confirm it.",
+  noShow:"The check-in time for this booking has passed. Please call 9487229128 (Sridhar) / 8838075040 (Sadhasivam) with ref {ref}.",
+  paidLost:"We received your payment of {amt}, but locker {locker} could not be kept for you. The shop will give you another locker or refund you – please call 9487229128 (Sridhar) / 8838075040 (Sadhasivam) with ref {ref}.",
+  expired:"This booking has expired. If you already paid, come to the shop or call 9487229128 (Sridhar) / 8838075040 (Sadhasivam) with ref {ref} – the shop can still confirm it.",
+  cancelled:"This booking was cancelled. If you already paid, come to the shop or call 9487229128 (Sridhar) / 8838075040 (Sadhasivam) with ref {ref} – the shop can still confirm it.",
   scriptFail:"Could not load the payment window. Check your internet and try again.",
   tab_reg:"📝 Regular visitor? Register", regTitle:"Register – optional, for regular visitors",
   rs1:"Registration is optional. You can book a locker without it.", rs2:"If you visit often: send your details here once, then bring your Aadhaar card on your next visit. Staff check it, compare its photo with you and take a recent photo.",
@@ -434,7 +443,7 @@ const I18N = {
   freeSeeOnly:"{locker} is free right now. Lockers are given at the shop: come to 52 A Car Street – staff check your registration and photo, give you a free locker and take payment by UPI.",
   regBtn:"📝 Regular visitor? Register", mapTitleS:"Free lockers right now",
   gs1:"<b>1.</b> See which lockers are free", gs2:"<b>2.</b> Register in advance (one time)", gs3:"<b>3.</b> Visit the shop with your Aadhaar card", gs4:"<b>4.</b> Staff give you a locker &amp; take UPI payment",
-  footHelp:"Need help? Call", footHome:"Home", footFaq:"FAQ"},
+  footHelp:"Help Desk No.", footHome:"Home", footFaq:"FAQ"},
  ta:{skip:"உள்ளடக்கத்திற்குச் செல்ல", brand:"அருணாசல டிஜிட்டல் லக்கேஜ் லாக்கர்கள்", sub:"லாக்கர் வரைபடம் &amp; முன்பதிவு · 52 A தேரடி தெரு, திருவண்ணாமலை",
   tab_map:"🗺 லாக்கர் வரைபடம்", tab_book:"✔ லாக்கர் முன்பதிவு",
   mapTitle:"லாக்கர் அலமாரி — வெள்ளை லாக்கரைத் தொடுங்கள்", refresh:"⟳ புதுப்பி",
@@ -446,7 +455,7 @@ const I18N = {
   sizeM:"நடுத்தரம்", sizeL:"பெரியது", sizeXL:"மிகப் பெரியது",
   freeCount:"காலி: {total}-இல் {free}",
   closedNote:"ஆன்லைன் முன்பதிவு காலை 7 – இரவு 9 வரை மட்டுமே. லாக்கர்களை இப்போதும் பார்க்கலாம்.",
-  offline:"ஆன்லைன் முன்பதிவு இப்போது கிடைக்கவில்லை. 52 A தேரடி தெருவில் உள்ள கடைக்கு வாருங்கள் அல்லது 8838075040-ஐ அழைக்கவும்.",
+  offline:"ஆன்லைன் முன்பதிவு இப்போது கிடைக்கவில்லை. 52 A தேரடி தெருவில் உள்ள கடைக்கு வாருங்கள் அல்லது 9487229128 (Sridhar) / 8838075040 (Sadhasivam)-ஐ அழைக்கவும்.",
   taken:"லாக்கர் {locker} ஏற்கனவே எடுக்கப்பட்டது. வெள்ளை (காலி) லாக்கரைத் தேர்ந்தெடுங்கள்.",
   bookTitle:"லாக்கர் முன்பதிவு", lockerLbl:"லாக்கர்:", tapMap:"வரைபடத்தில் ஒரு லாக்கரைத் தொடுங்கள்", pickBtn:"🗺 வரைபடத்தில் லாக்கரைத் தேர்ந்தெடுங்கள்",
   nameLbl:"பெயர்", mobLbl:"மொபைல் எண் (WhatsApp)", mobHint:"செக்-இன் மற்றும் செக்-அவுட் WhatsApp ரசீதுகள் இந்த எண்ணுக்கு அனுப்பப்படும்.",
@@ -469,10 +478,10 @@ const I18N = {
   confirmed:"கட்டணம் உறுதிசெய்யப்பட்டது. லாக்கர் {locker} உங்களுக்காக ஒதுக்கப்பட்டுள்ளது. 52 A தேரடி தெருவில் உள்ள கடைக்கு{by} வந்து முன்பதிவு எண் {ref}-ஐக் காட்டுங்கள். லாக்கர் திறந்து தரப்படும்போது உங்கள் {h} மணி நேரம் தொடங்கும்.",
   byT:" {t}-க்குள்",
   collected:"{t}-க்கு உடைமைகள் எடுக்கப்பட்டன. நன்றி!",
-  noShow:"இந்த முன்பதிவுக்கான செக்-இன் நேரம் கடந்துவிட்டது. முன்பதிவு எண் {ref}-உடன் 8838075040-ஐ அழைக்கவும்.",
-  paidLost:"உங்கள் {amt} கட்டணம் கிடைத்தது, ஆனால் லாக்கர் {locker}-ஐ உங்களுக்காக வைத்திருக்க முடியவில்லை. கடை உங்களுக்கு வேறு லாக்கர் தரும் அல்லது பணத்தைத் திருப்பித் தரும் – முன்பதிவு எண் {ref}-உடன் 8838075040-ஐ அழைக்கவும்.",
-  expired:"இந்த முன்பதிவு காலாவதியாகிவிட்டது. நீங்கள் ஏற்கனவே பணம் செலுத்தியிருந்தால், கடைக்கு வாருங்கள் அல்லது முன்பதிவு எண் {ref}-உடன் 8838075040-ஐ அழைக்கவும் – கடை இன்னும் உறுதிசெய்ய முடியும்.",
-  cancelled:"இந்த முன்பதிவு ரத்து செய்யப்பட்டது. நீங்கள் ஏற்கனவே பணம் செலுத்தியிருந்தால், கடைக்கு வாருங்கள் அல்லது முன்பதிவு எண் {ref}-உடன் 8838075040-ஐ அழைக்கவும் – கடை இன்னும் உறுதிசெய்ய முடியும்.",
+  noShow:"இந்த முன்பதிவுக்கான செக்-இன் நேரம் கடந்துவிட்டது. முன்பதிவு எண் {ref}-உடன் 9487229128 (Sridhar) / 8838075040 (Sadhasivam)-ஐ அழைக்கவும்.",
+  paidLost:"உங்கள் {amt} கட்டணம் கிடைத்தது, ஆனால் லாக்கர் {locker}-ஐ உங்களுக்காக வைத்திருக்க முடியவில்லை. கடை உங்களுக்கு வேறு லாக்கர் தரும் அல்லது பணத்தைத் திருப்பித் தரும் – முன்பதிவு எண் {ref}-உடன் 9487229128 (Sridhar) / 8838075040 (Sadhasivam)-ஐ அழைக்கவும்.",
+  expired:"இந்த முன்பதிவு காலாவதியாகிவிட்டது. நீங்கள் ஏற்கனவே பணம் செலுத்தியிருந்தால், கடைக்கு வாருங்கள் அல்லது முன்பதிவு எண் {ref}-உடன் 9487229128 (Sridhar) / 8838075040 (Sadhasivam)-ஐ அழைக்கவும் – கடை இன்னும் உறுதிசெய்ய முடியும்.",
+  cancelled:"இந்த முன்பதிவு ரத்து செய்யப்பட்டது. நீங்கள் ஏற்கனவே பணம் செலுத்தியிருந்தால், கடைக்கு வாருங்கள் அல்லது முன்பதிவு எண் {ref}-உடன் 9487229128 (Sridhar) / 8838075040 (Sadhasivam)-ஐ அழைக்கவும் – கடை இன்னும் உறுதிசெய்ய முடியும்.",
   scriptFail:"கட்டணச் சாளரத்தைத் திறக்க முடியவில்லை. இணைய இணைப்பைச் சரிபார்த்து மீண்டும் முயற்சிக்கவும்.",
   tab_reg:"📝 அடிக்கடி வருபவரா? பதிவு", regTitle:"பதிவு – விருப்பத்திற்குரியது, அடிக்கடி வருபவர்களுக்கு",
   rs1:"பதிவு கட்டாயமில்லை. பதிவு செய்யாமலேயே லாக்கரை முன்பதிவு செய்யலாம்.", rs2:"நீங்கள் அடிக்கடி வருபவர் என்றால்: உங்கள் விவரங்களை இங்கே ஒருமுறை அனுப்பி, அடுத்த முறை வரும்போது ஆதார் அட்டையைக் கொண்டு வாருங்கள். ஊழியர்கள் அதைச் சரிபார்த்து, அதிலுள்ள புகைப்படத்தை உங்களுடன் ஒப்பிட்டு, சமீபத்திய புகைப்படம் எடுப்பார்கள்.",
@@ -495,7 +504,7 @@ const I18N = {
   freeSeeOnly:"{locker} இப்போது காலியாக உள்ளது. லாக்கர்கள் கடையில் வழங்கப்படும்: 52 A தேரடி தெருவுக்கு வாருங்கள் – ஊழியர்கள் உங்கள் பதிவையும் புகைப்படத்தையும் சரிபார்த்து, காலி லாக்கர் வழங்கி, UPI மூலம் கட்டணம் பெறுவார்கள்.",
   regBtn:"📝 அடிக்கடி வருபவரா? பதிவு", mapTitleS:"இப்போது காலியாக உள்ள லாக்கர்கள்",
   gs1:"<b>1.</b> காலி லாக்கர்களைப் பாருங்கள்", gs2:"<b>2.</b> முன்கூட்டியே பதிவு செய்யுங்கள் (ஒரு முறை)", gs3:"<b>3.</b> ஆதார் அட்டையுடன் கடைக்கு வாருங்கள்", gs4:"<b>4.</b> ஊழியர்கள் லாக்கர் வழங்கி UPI கட்டணம் பெறுவார்கள்",
-  footHelp:"உதவி வேண்டுமா? அழைக்கவும்", footHome:"முகப்பு", footFaq:"கேள்வி-பதில்"},
+  footHelp:"உதவி மைய எண்", footHome:"முகப்பு", footFaq:"கேள்வி-பதில்"},
  te:{skip:"విషయానికి వెళ్ళండి", brand:"అరుణాచల డిజిటల్ లగేజ్ లాకర్లు", sub:"లాకర్ మ్యాప్ &amp; బుకింగ్ · 52 A రథ వీధి, తిరువణ్ణామలై",
   tab_map:"🗺 లాకర్ మ్యాప్", tab_book:"✔ లాకర్ బుకింగ్",
   mapTitle:"లాకర్ క్యాబినెట్ — తెల్ల లాకర్‌ను నొక్కండి", refresh:"⟳ రిఫ్రెష్",
@@ -507,7 +516,7 @@ const I18N = {
   sizeM:"మధ్యస్థం", sizeL:"పెద్దది", sizeXL:"చాలా పెద్దది",
   freeCount:"ఖాళీ: {total}లో {free}",
   closedNote:"ఆన్‌లైన్ బుకింగ్ ఉదయం 7 – రాత్రి 9 వరకు మాత్రమే. లాకర్లను ఇప్పుడు కూడా చూడవచ్చు.",
-  offline:"ఆన్‌లైన్ బుకింగ్ ఇప్పుడు అందుబాటులో లేదు. 52 A రథ వీధిలోని దుకాణానికి రండి లేదా 8838075040కు కాల్ చేయండి.",
+  offline:"ఆన్‌లైన్ బుకింగ్ ఇప్పుడు అందుబాటులో లేదు. 52 A రథ వీధిలోని దుకాణానికి రండి లేదా 9487229128 (Sridhar) / 8838075040 (Sadhasivam)కు కాల్ చేయండి.",
   taken:"లాకర్ {locker} ఇప్పటికే తీసుకోబడింది. దయచేసి తెల్ల (ఖాళీ) లాకర్‌ను ఎంచుకోండి.",
   bookTitle:"లాకర్ బుకింగ్", lockerLbl:"లాకర్:", tapMap:"మ్యాప్‌లో ఒక లాకర్‌ను నొక్కండి", pickBtn:"🗺 మ్యాప్‌లో లాకర్ ఎంచుకోండి",
   nameLbl:"పేరు", mobLbl:"మొబైల్ నంబర్ (WhatsApp)", mobHint:"చెక్-ఇన్ మరియు చెక్-అవుట్ WhatsApp రసీదులు ఈ నంబర్‌కు పంపబడతాయి.",
@@ -530,10 +539,10 @@ const I18N = {
   confirmed:"చెల్లింపు నిర్ధారించబడింది. లాకర్ {locker} మీ కోసం ఉంచబడింది. 52 A రథ వీధిలోని దుకాణానికి{by} వచ్చి బుకింగ్ నంబర్ {ref} చూపించండి. లాకర్ తెరిచినప్పుడు మీ {h} గంటలు మొదలవుతాయి.",
   byT:" {t}లోపు",
   collected:"{t}కి వస్తువులు తీసుకున్నారు. ధన్యవాదాలు!",
-  noShow:"ఈ బుకింగ్ చెక్-ఇన్ సమయం దాటిపోయింది. బుకింగ్ నంబర్ {ref}తో 8838075040కు కాల్ చేయండి.",
-  paidLost:"మీ {amt} చెల్లింపు అందింది, కానీ లాకర్ {locker}ను మీ కోసం ఉంచలేకపోయాము. దుకాణం మీకు వేరే లాకర్ ఇస్తుంది లేదా డబ్బు తిరిగి ఇస్తుంది – బుకింగ్ నంబర్ {ref}తో 8838075040కు కాల్ చేయండి.",
-  expired:"ఈ బుకింగ్ గడువు ముగిసింది. మీరు ఇప్పటికే చెల్లించి ఉంటే, దుకాణానికి రండి లేదా బుకింగ్ నంబర్ {ref}తో 8838075040కు కాల్ చేయండి – దుకాణం ఇంకా నిర్ధారించగలదు.",
-  cancelled:"ఈ బుకింగ్ రద్దు చేయబడింది. మీరు ఇప్పటికే చెల్లించి ఉంటే, దుకాణానికి రండి లేదా బుకింగ్ నంబర్ {ref}తో 8838075040కు కాల్ చేయండి – దుకాణం ఇంకా నిర్ధారించగలదు.",
+  noShow:"ఈ బుకింగ్ చెక్-ఇన్ సమయం దాటిపోయింది. బుకింగ్ నంబర్ {ref}తో 9487229128 (Sridhar) / 8838075040 (Sadhasivam)కు కాల్ చేయండి.",
+  paidLost:"మీ {amt} చెల్లింపు అందింది, కానీ లాకర్ {locker}ను మీ కోసం ఉంచలేకపోయాము. దుకాణం మీకు వేరే లాకర్ ఇస్తుంది లేదా డబ్బు తిరిగి ఇస్తుంది – బుకింగ్ నంబర్ {ref}తో 9487229128 (Sridhar) / 8838075040 (Sadhasivam)కు కాల్ చేయండి.",
+  expired:"ఈ బుకింగ్ గడువు ముగిసింది. మీరు ఇప్పటికే చెల్లించి ఉంటే, దుకాణానికి రండి లేదా బుకింగ్ నంబర్ {ref}తో 9487229128 (Sridhar) / 8838075040 (Sadhasivam)కు కాల్ చేయండి – దుకాణం ఇంకా నిర్ధారించగలదు.",
+  cancelled:"ఈ బుకింగ్ రద్దు చేయబడింది. మీరు ఇప్పటికే చెల్లించి ఉంటే, దుకాణానికి రండి లేదా బుకింగ్ నంబర్ {ref}తో 9487229128 (Sridhar) / 8838075040 (Sadhasivam)కు కాల్ చేయండి – దుకాణం ఇంకా నిర్ధారించగలదు.",
   scriptFail:"చెల్లింపు విండో తెరవలేకపోయాము. మీ ఇంటర్నెట్ చూసి మళ్లీ ప్రయత్నించండి.",
   tab_reg:"📝 తరచూ వస్తారా? నమోదు", regTitle:"నమోదు – ఐచ్ఛికం, తరచూ వచ్చేవారి కోసం",
   rs1:"నమోదు తప్పనిసరి కాదు. నమోదు లేకుండానే లాకర్ బుక్ చేసుకోవచ్చు.", rs2:"మీరు తరచూ వస్తే: మీ వివరాలను ఇక్కడ ఒక్కసారి పంపండి, తర్వాత వచ్చినప్పుడు ఆధార్ కార్డు తీసుకురండి. సిబ్బంది దాన్ని తనిఖీ చేసి, అందులోని ఫోటోను మీతో పోల్చి, ఇటీవలి ఫోటో తీస్తారు.",
@@ -556,7 +565,7 @@ const I18N = {
   freeSeeOnly:"{locker} ఇప్పుడు ఖాళీగా ఉంది. లాకర్లు దుకాణంలో ఇవ్వబడతాయి: 52 A రథ వీధికి రండి – సిబ్బంది మీ నమోదు మరియు ఫోటోను తనిఖీ చేసి, ఖాళీ లాకర్ ఇచ్చి, UPI ద్వారా చెల్లింపు తీసుకుంటారు.",
   regBtn:"📝 తరచూ వస్తారా? నమోదు", mapTitleS:"ఇప్పుడు ఖాళీగా ఉన్న లాకర్లు",
   gs1:"<b>1.</b> ఖాళీ లాకర్లు చూడండి", gs2:"<b>2.</b> ముందుగానే నమోదు చేసుకోండి (ఒక్కసారి)", gs3:"<b>3.</b> ఆధార్ కార్డుతో దుకాణానికి రండి", gs4:"<b>4.</b> సిబ్బంది లాకర్ ఇచ్చి UPI చెల్లింపు తీసుకుంటారు",
-  footHelp:"సహాయం కావాలా? కాల్ చేయండి", footHome:"హోమ్", footFaq:"ప్రశ్నలు-జవాబులు"}
+  footHelp:"హెల్ప్ డెస్క్ నంబర్", footHome:"హోమ్", footFaq:"ప్రశ్నలు-జవాబులు"}
 };
 let LANG = "en";
 if (!STAFF){
