@@ -1302,10 +1302,10 @@ async function custOpen(cid){
           <h2 style="margin-top:14px">1. Mobile number</h2>
           ${c.mobile_verified === "OTP" ? `<div class="msg good">✓ Mobile number verified</div>` : `
             <div class="row2"><button class="btn alt" type="button" onclick="custMobile('send')">Send SMS code</button>
-              <input id="cfOtp" inputmode="numeric" maxlength="6" placeholder="code" style="margin-top:12px">
+              <input id="cfOtp" inputmode="numeric" maxlength="6" placeholder="code" aria-label="SMS code" style="margin-top:12px">
               <button class="btn alt" type="button" onclick="custMobile('check')">Check code</button></div>
             <div class="small">If SMS is not available: call the number (or see the customer's phone) and record it below. This is stored as “not OTP-verified”.</div>
-            <div class="row2"><input id="cfMobNote" maxlength="200" placeholder="How was it confirmed? e.g. called – customer's phone rang" style="margin-top:12px">
+            <div class="row2"><input id="cfMobNote" maxlength="200" aria-label="How the mobile number was confirmed" placeholder="How was it confirmed? e.g. called – customer's phone rang" style="margin-top:12px">
               <button class="btn alt" type="button" onclick="custMobile('staff')">Confirmed at shop</button></div>`}
 
           <h2 style="margin-top:14px">2. Aadhaar visual check &amp; decision</h2>
@@ -1315,9 +1315,9 @@ async function custOpen(cid){
           <label class="check${PHOTOS() ? "" : " hidden"}"><input type="checkbox" id="ckRecent"> Recent photo (left) matches the customer</label>
           <div class="row2"><button class="btn ok" type="button" onclick="custDecide('APPROVE')">✔ Approve</button>
             <button class="btn alt" type="button" onclick="custDecide('REJECT')">✖ Reject</button></div>
-          <input id="cfReason" maxlength="300" placeholder="Reason (needed to reject)" style="margin-top:10px">
+          <input id="cfReason" maxlength="300" aria-label="Reason for rejecting" placeholder="Reason (needed to reject)" style="margin-top:10px">
           ${approved && !c.needs_review ? `<button class="btn" type="button" onclick="custGiveLocker()">🔒 Give a locker to this customer</button>` : ""}
-          ${!c.needs_review ? `<div class="row2"><input id="cfRevNote" maxlength="300" placeholder="Photo missing / outdated / not matching – note" style="margin-top:12px"><button class="btn alt" type="button" onclick="custReview(false)">Send to manual review</button></div>` : ""}
+          ${!c.needs_review ? `<div class="row2"><input id="cfRevNote" maxlength="300" aria-label="Note for manual review" placeholder="Photo missing / outdated / not matching – note" style="margin-top:12px"><button class="btn alt" type="button" onclick="custReview(false)">Send to manual review</button></div>` : ""}
           <div id="cMsg"></div>
         </div>
       </div>
