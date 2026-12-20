@@ -158,11 +158,26 @@
 
   footer{border-top:1px solid var(--line);padding:22px 0 30px;color:var(--muted);font-size:14px;text-align:center}
   footer a{margin:0 6px}
+  /* quick links under the hero buttons */
+  .quick{display:flex;flex-wrap:wrap;gap:8px 14px;margin-top:16px}
+  .quick a{color:#fff;font-size:15px;font-weight:600;text-decoration:underline;text-underline-offset:3px;padding:8px 0;min-height:44px;display:inline-flex;align-items:center}
+  .quick a:hover{color:var(--saffron)}
+
+  /* mobile quick-action bar: book, call, directions (shown on small screens only) */
+  .mobilebar{display:none}
+  @media (max-width:700px){
+    .mobilebar{display:flex;position:fixed;left:0;right:0;bottom:0;z-index:20;background:var(--surface);border-top:1px solid var(--line);box-shadow:0 -4px 16px rgba(60,20,10,.08)}
+    .mobilebar a{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;min-height:58px;text-decoration:none;color:var(--maroon);font-size:13px;font-weight:600;text-align:center;padding:6px 4px}
+    .mobilebar a.main{background:var(--maroon);color:#fff}
+    .mobilebar .ic{font-size:18px;line-height:1}
+    body{padding-bottom:64px}
+    footer{padding-bottom:40px}
+  }
   @media (max-width:520px){
     .brand span{font-size:13px}
     .langs button{padding:6px 8px}
-    .cta .btn{flex:1 1 calc(50% - 10px)}
-    .cta .btn.big{flex-basis:100%}
+    .cta .btn{flex:1 1 100%}
+    .hero h1{font-size:clamp(26px,8vw,34px)}
   }
 </style>
 </head>
@@ -210,12 +225,12 @@
     <div class="cta">
       <a class="btn big" href="book.html">🔒 <span data-i18n="bookCta">Book a locker</span></a>
       <a class="btn primary" href="request.html">🔑 Already booked? Check-in / Check-out</a>
-      <a class="btn primary" href="#pournami">🌕 Pournami dates 2027</a>
-      <a class="btn primary" href="book.html#reg">📝 <span data-i18n="regCta">Regular visitor? Register (optional)</span></a>
-      <a class="btn primary" href="#app">📱 <span data-i18n="appBtn">Android App</span></a>
-      <a class="btn ghost" href="tel:+919487229128">📞 <span data-i18n="helpDesk">Help Desk No.</span>&nbsp;Sridhar&nbsp;94872 29128</a>
-      <a class="btn ghost" href="tel:+918838075040">📞 Sadhasivam&nbsp;88380 75040</a>
-      <a class="btn ghost" href="https://www.google.com/maps/search/?api=1&query=52+A+Car+Street+Tiruvannamalai+606601" target="_blank" rel="noopener">📍 <span data-i18n="directions">Get directions</span></a>
+    </div>
+    <div class="quick" aria-label="Other options">
+      <a href="#pournami">🌕 Pournami dates 2027</a>
+      <a href="book.html#reg">📝 <span data-i18n="regCta">Regular visitor? Register (optional)</span></a>
+      <a href="#app">📱 <span data-i18n="appBtn">Android App</span></a>
+      <a href="#contact">📍 <span data-i18n="directions">Get directions</span></a>
     </div>
   </div>
 </div>
@@ -420,6 +435,12 @@
     </div>
   </section>
 </main>
+
+<nav class="mobilebar" aria-label="Quick actions">
+  <a class="main" href="book.html"><span class="ic" aria-hidden="true">🔒</span><span data-i18n="bookCta">Book a locker</span></a>
+  <a href="tel:+919487229128"><span class="ic" aria-hidden="true">📞</span><span data-i18n="call">Call</span></a>
+  <a href="https://www.google.com/maps/dir/?api=1&amp;destination=12.230218,79.0706879" target="_blank" rel="noopener"><span class="ic" aria-hidden="true">📍</span><span data-i18n="directions">Get directions</span></a>
+</nav>
 
 <footer>
   <div class="wrap">
