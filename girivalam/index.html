@@ -259,7 +259,7 @@
   /* ---- language: same choice as the rest of the website ---- */
   function setLang(l){
     lang = W[l] ? l : 'en';
-    document.documentElement.lang = lang; document.title = words('title') + ' – ' + W.en.title;
+    document.documentElement.lang = lang; document.title = words('title') + (lang === 'en' ? '' : ' – ' + W.en.title);
     document.querySelectorAll('[data-t]').forEach(function(n){ n.innerHTML = W[lang][n.getAttribute('data-t')]; });
     document.querySelectorAll('[data-lang]').forEach(function(b){ b.setAttribute('aria-pressed', b.getAttribute('data-lang') === lang ? 'true' : 'false'); });
     el('list').innerHTML = W[lang].L.map(function(n, i){ return '<li><b>' + n + '</b> – ' + W[lang].D[i] + '</li>'; }).join('');
@@ -279,7 +279,12 @@
   window.addEventListener('beforeinstallprompt', function(e){ e.preventDefault(); ask = e; el('installBtn').hidden = false; });
   el('installBtn').addEventListener('click', function(){ if (ask) { ask.prompt(); ask = null; el('installBtn').hidden = true; } });
   window.addEventListener('appinstalled', function(){ el('install').hidden = true; });
-  if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js');
+  if ('serviceWorker' in navigator) {
+    // When a newer version has been saved, show it at once, but never in the middle of a walk.
+    var hadOld = !!navigator.serviceWorker.controller;
+    navigator.serviceWorker.addEventListener('controllerchange', function(){ if (hadOld && watchId === null) location.reload(); hadOld = true; });
+    navigator.serviceWorker.register('sw.js', {updateViaCache:'none'});
+  }
 })();
 </script>
 </body>
