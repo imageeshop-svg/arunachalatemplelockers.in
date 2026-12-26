@@ -158,6 +158,17 @@
 
   footer{border-top:1px solid var(--line);padding:22px 0 30px;color:var(--muted);font-size:14px;text-align:center}
   footer a{margin:0 6px}
+  /* Temple darshan booking section */
+  .dbBox{border-radius:18px;overflow:hidden;color:#fff;
+    background:radial-gradient(circle at 100% 0,rgba(244,185,66,.38),transparent 50%),linear-gradient(120deg,#4a1a4f,#7a1f2b 55%,#a8432f);box-shadow:0 10px 28px rgba(60,20,10,.18)}
+  .dbBox img{display:block;width:100%;height:auto;border-bottom:4px solid var(--saffron)}
+  .dbText{padding:24px 26px 26px}
+  .dbBox h2{color:#fff}
+  .dbText p{margin:0 0 16px;font-size:17px}
+  .dbText .dbNote{font-size:16px;font-weight:600;background:#fff6dc;color:#4a2a00;border-left:5px solid var(--saffron);border-radius:10px;padding:12px 14px}
+  .dbText .dbGo{font-size:15px;margin:10px 0 0}
+  @media (max-width:700px){ .dbText{padding:18px 16px 20px} .dbText .btn{width:100%} }
+
   /* Pournami month calendar */
   .calKey{display:flex;align-items:center;gap:8px;margin:0 0 14px;font-weight:600;color:#0b2a6b}
   .calDot{width:22px;height:18px;border-radius:5px;background:#0a2fa3}
@@ -252,12 +263,10 @@
     <div class="cta">
       <a class="btn big" href="book.html">🔒 <span data-i18n="bookCta">Book a locker</span></a>
       <a class="btn primary" href="request.html">🔑 Already booked? Check-in / Check-out</a>
-      <a class="btn ghost" href="darshan.html" target="_blank" rel="noopener">🛕 <span data-i18n="darshanBtn">Temple darshan booking</span></a>
     </div>
     <div class="quick" aria-label="Other options">
       <a href="#pournami">🌕 Pournami dates 2027</a>
       <a href="https://whatsapp.com/channel/0029VbEZPEi9RZATZt0hKT37" target="_blank" rel="noopener">💬 <span data-i18n="waFollow">Follow us on WhatsApp</span></a>
-      <a href="book.html#reg">📝 <span data-i18n="regCta">Regular visitor? Register (optional)</span></a>
       <a href="#app">📱 <span data-i18n="appBtn">Android App</span></a>
       <a href="#contact">📍 <span data-i18n="directions">Get directions</span></a>
     </div>
@@ -283,6 +292,20 @@
       <li data-i18n="why4">You want to visit the temple and the ashrams hands-free</li>
       <li data-i18n="why5">You are walking the 14 km Girivalam around Arunachala hill</li>
     </ul>
+  </section>
+
+  <!-- 26-12-2026: Temple darshan booking (owner's request; moved here from the top buttons). To change the picture, replace the src of the img below. -->
+  <section id="darshan">
+    <div class="dbBox">
+      <img src="darshan-banner.jpg" width="1056" height="279" loading="lazy" alt="Temple tower, the Deepam flame on Arunachala hill, and Lord Annamalaiyar">
+      <div class="dbText">
+        <h2>🛕 <span data-i18n="darshanBtn">Temple darshan booking</span></h2>
+        <p data-i18n="dbLead">Planning to visit the temple? Read the ₹50 Special Darshan details, then book your ticket online.</p>
+        <p class="dbNote">ℹ️ <span data-i18n="dbNote">We are not an official partner of the Tiruvannamalai temple. We only guide you to the booking page.</span></p>
+        <a class="btn big" href="darshan.html" target="_blank" rel="noopener"><span data-i18n="dbBtn">See details and book</span></a>
+        <p class="dbGo" data-i18n="dbGo">Opens our details page. “Book Now” there takes you to the official temple website, where you book and pay.</p>
+      </div>
+    </div>
   </section>
 
   <!-- 25-12-2026: Pournami month calendar Dec 2026 - Dec 2027 (owner's request; replaces the start/end time table). To change a date, swap the whole td cell (class="pm" and the hidden calKey word). Words change with the site language: see calTitle, calKey, calM1-12, calD0-6 in the script below. Where Pournami runs over two days, both the start day and the end day are marked. -->
@@ -674,7 +697,7 @@
       tagline2:"திருவண்ணாமலையை சுற்றிப் பாருங்கள். நினைவுகளைச் சுமந்து செல்லுங்கள், கவலைகளை அல்ல.<br>உங்கள் பைகளை எங்களிடம் விட்டுச் செல்லுங்கள்.",
       heroText:"கோயில் அருகே உள்ள தேரடி தெருவில் உள்ள லாக்கரில் உங்கள் பைகள், ஹெல்மெட் அல்லது மொபைல் போனைப் பாதுகாப்பாக வைத்துவிட்டு, சுமையின்றி தரிசனம் செய்யுங்கள். கிரிவலம் சுற்றி வாருங்கள்.",
       hours:"தினமும் · காலை 7 – இரவு 9",
-      waFollow:"WhatsApp-இல் பின்தொடருங்கள்", darshanNav:"கோயில் தரிசன முன்பதிவு", darshanBtn:"கோயில் தரிசன முன்பதிவு", cardNew:"புதிய", cardTitle:"பக்தர்களுக்கான இணையவழி முன்பதிவு சேவைகள்", cardSub:"சிறப்பு தரிசன விவரம் காண்க", bookCta:"லாக்கர் முன்பதிவு செய்ய", appBtn:"ஆண்ட்ராய்டு செயலி", call:"அழைக்க", helpDesk:"உதவி மைய எண்", directions:"வழி காட்டி",
+      waFollow:"WhatsApp-இல் பின்தொடருங்கள்", dbLead:"கோயிலுக்கு வருகிறீர்களா? ₹50 சிறப்பு தரிசன விவரங்களைப் படித்துவிட்டு, இணையத்தில் முன்பதிவு செய்யுங்கள்.", dbBtn:"விவரம் பார்த்து முன்பதிவு செய்ய", dbGo:"முதலில் எங்கள் விவரப் பக்கம் திறக்கும். அங்கே “முன்பதிவு செய்க” என்பதைத் தொட்டால் கோயிலின் அதிகாரப்பூர்வ இணையதளம் திறக்கும்; முன்பதிவும் கட்டணமும் அங்கேதான்.", dbNote:"நாங்கள் திருவண்ணாமலை கோயிலின் அதிகாரப்பூர்வ கூட்டாளர் அல்ல. முன்பதிவு பக்கத்திற்கு உங்களுக்கு வழிகாட்டுகிறோம், அவ்வளவே.", darshanNav:"கோயில் தரிசன முன்பதிவு", darshanBtn:"கோயில் தரிசன முன்பதிவு", cardNew:"புதிய", cardTitle:"பக்தர்களுக்கான இணையவழி முன்பதிவு சேவைகள்", cardSub:"சிறப்பு தரிசன விவரம் காண்க", bookCta:"லாக்கர் முன்பதிவு செய்ய", appBtn:"ஆண்ட்ராய்டு செயலி", call:"அழைக்க", helpDesk:"உதவி மைய எண்", directions:"வழி காட்டி",
       f1T:"📍 கோயில் அருகே", f1:"52 A தேரடி தெரு, திருவண்ணாமலை",
       f2T:"🕖 தினமும் திறந்திருக்கும்", f2:"காலை 7 – இரவு 9",
       f3T:"ஒரு பொருளுக்கு ₹50", f3:"10 மணி நேரத்திற்கு · ஜம்போ சூட்கேஸ் ₹100",
@@ -739,7 +762,6 @@
       addressLbl:"முகவரி", phoneLbl:"தொலைபேசி", emailLbl:"மின்னஞ்சல்", hoursLbl:"நேரம்",
       hoursVal:"தினமும், காலை 7 – இரவு 9", ownerLbl:"உரிமையாளர்",
       bandText:"தயாரா? இப்போது எந்த லாக்கர்கள் காலியாக உள்ளன என்று பாருங்கள்.",
-      regCta:"அடிக்கடி வருபவரா? பதிவு (விருப்பம்)",
       whyTitle:"", whyLead:"", whyQ:"திருவண்ணாமலை ஆன்மீகப் பயணிகளுக்கு லாக்கர் ஏன் தேவை?", why1:"<b>ஒரு நாள் பயணமா? ஹோட்டல் அறை தேவையில்லை.</b> உங்கள் பைகளை எங்களிடம் வைத்துவிட்டு, கோயிலில் தரிசனம் செய்து, கிரிவலம் சுற்றி, அதே நாளில் ஊருக்குத் திரும்புங்கள்.", why2:"ஹோட்டல் செக்-இன் நேரம் தாமதமாக உள்ளது", why3:"ஹோட்டலிலிருந்து முன்கூட்டியே வெளியேறிவிட்டீர்கள், உங்கள் பேருந்து அல்லது ரயில் இரவு தாமதமாகப் புறப்படுகிறது", why4:"கைகளில் சுமையின்றி கோயிலுக்கும் ஆசிரமங்களுக்கும் செல்ல விரும்புகிறீர்கள்", why5:"திருவண்ணாமலையைச் சுற்றி 14 கி.மீ. கிரிவலம் சென்று அனுபவியுங்கள்."
     },
     te: {
@@ -754,7 +776,7 @@
       tagline2:"అరుణాచలాన్ని అన్వేషించండి. జ్ఞాపకాలను మోసుకెళ్ళండి, చింతలను కాదు.<br>మీ బ్యాగులను మా వద్ద వదిలివేయండి.",
       heroText:"ఆలయం సమీపంలోని రథ వీధిలో ఉన్న లాకర్‌లో మీ బ్యాగులు, హెల్మెట్ లేదా మొబైల్ ఫోన్‌ను సురక్షితంగా ఉంచి, భారం లేకుండా దర్శనం చేసుకోండి. గిరి ప్రదక్షిణ చేసి రండి.",
       hours:"ప్రతిరోజూ · ఉదయం 7 – రాత్రి 9",
-      waFollow:"WhatsAppలో మమ్మల్ని అనుసరించండి", darshanNav:"ఆలయ దర్శనం బుకింగ్", darshanBtn:"ఆలయ దర్శనం బుకింగ్", cardNew:"కొత్తది", cardTitle:"భక్తుల కోసం ఆన్‌లైన్ ముందస్తు బుకింగ్ సేవలు", cardSub:"ప్రత్యేక దర్శనం వివరాలు చూడండి", bookCta:"లాకర్ బుక్ చేయండి", appBtn:"ఆండ్రాయిడ్ యాప్", call:"కాల్ చేయండి", helpDesk:"హెల్ప్ డెస్క్ నంబర్", directions:"దారి చూపించు",
+      waFollow:"WhatsAppలో మమ్మల్ని అనుసరించండి", dbLead:"ఆలయానికి వస్తున్నారా? ₹50 ప్రత్యేక దర్శనం వివరాలు చదివి, ఆన్‌లైన్‌లో టికెట్ బుక్ చేసుకోండి.", dbBtn:"వివరాలు చూసి బుక్ చేయండి", dbGo:"ముందుగా మా వివరాల పేజీ తెరుచుకుంటుంది. అక్కడ “ముందస్తు బుకింగ్ చేయండి” నొక్కితే ఆలయ అధికారిక వెబ్‌సైట్ తెరుచుకుంటుంది; బుకింగ్, చెల్లింపు అక్కడే.", dbNote:"మేము తిరువణ్ణామలై ఆలయానికి అధికారిక భాగస్వాములం కాదు. బుకింగ్ పేజీకి మీకు దారి చూపుతాము, అంతే.", darshanNav:"ఆలయ దర్శనం బుకింగ్", darshanBtn:"ఆలయ దర్శనం బుకింగ్", cardNew:"కొత్తది", cardTitle:"భక్తుల కోసం ఆన్‌లైన్ ముందస్తు బుకింగ్ సేవలు", cardSub:"ప్రత్యేక దర్శనం వివరాలు చూడండి", bookCta:"లాకర్ బుక్ చేయండి", appBtn:"ఆండ్రాయిడ్ యాప్", call:"కాల్ చేయండి", helpDesk:"హెల్ప్ డెస్క్ నంబర్", directions:"దారి చూపించు",
       f1T:"📍 ఆలయం సమీపంలో", f1:"52 A రథ వీధి, తిరువణ్ణామలై",
       f2T:"🕖 ప్రతిరోజూ తెరిచి ఉంటుంది", f2:"ఉదయం 7 – రాత్రి 9",
       f3T:"ఒక్కో వస్తువుకు ₹50", f3:"10 గంటలకు · జంబో సూట్‌కేస్ ₹100",
@@ -819,7 +841,6 @@
       addressLbl:"చిరునామా", phoneLbl:"ఫోన్", emailLbl:"ఇమెయిల్", hoursLbl:"సమయం",
       hoursVal:"ప్రతిరోజూ, ఉదయం 7 – రాత్రి 9", ownerLbl:"యజమాని",
       bandText:"సిద్ధమా? ఇప్పుడు ఏ లాకర్లు ఖాళీగా ఉన్నాయో చూడండి.",
-      regCta:"తరచూ వస్తారా? నమోదు (ఐచ్ఛికం)",
       whyTitle:"తిరువణ్ణామలైలో భారం లేకుండా ప్రయాణించండి", whyLead:"బరువైన బ్యాగులను ప్రతిచోటికీ ఎందుకు మోయాలి? ఆలయం సమీపంలోని సురక్షిత లాకర్‌లో ఉంచి, మీ యాత్రను హాయిగా ఆస్వాదించండి.", whyQ:"తిరువణ్ణామలైలో ప్రయాణికులకు లగేజ్ లాకర్ ఎందుకు అవసరం?", why1:"<b>ఒక్క రోజు యాత్రా? హోటల్ గది అవసరం లేదు.</b> మీ బ్యాగులను మా దగ్గర ఉంచి, ఆలయ దర్శనం చేసి, గిరి ప్రదక్షిణ పూర్తి చేసి, అదే రోజు ఇంటికి తిరిగి వెళ్ళండి.", why2:"హోటల్ చెక్-ఇన్ సమయం ఆలస్యంగా ఉంది", why3:"హోటల్ నుండి ముందుగానే ఖాళీ చేశారు, మీ బస్సు లేదా రైలు రాత్రి ఆలస్యంగా బయలుదేరుతుంది", why4:"చేతుల్లో భారం లేకుండా ఆలయాన్ని, ఆశ్రమాలను సందర్శించాలనుకుంటున్నారు", why5:"అరుణాచల కొండ చుట్టూ 14 కి.మీ. గిరి ప్రదక్షిణ చేస్తున్నారు"
     }
   };
