@@ -1,6 +1,6 @@
 /* Girivalam guide: keeps the page working without internet.
    After changing any file in this folder, raise the number in CACHE. */
-var CACHE = 'girivalam-1';
+var CACHE = 'girivalam-2';
 var FILES = ['./', 'manifest.webmanifest', 'basemap.js', 'leaflet.js', 'leaflet.css', 'icon-192.png'];
 
 self.addEventListener('install', function(e){
