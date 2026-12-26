@@ -1,11 +1,17 @@
 /* Girivalam guide: keeps the page working without internet.
    After changing any file in this folder, raise the number in CACHE. */
-var CACHE = 'girivalam-3';
+var CACHE = 'girivalam-4';
 var FILES = ['./', 'manifest.webmanifest', 'basemap.js', 'leaflet.js', 'leaflet.css', 'icon-192.png'];
 
 self.addEventListener('install', function(e){
   e.waitUntil(caches.open(CACHE).then(function(c){
-    return c.addAll(FILES.map(function(f){ return new Request(f, {cache:'reload'}); }));
+    // The version in the address gets the new files even while the web host still hands out old copies (about 10 minutes).
+    return Promise.all(FILES.map(function(f){
+      return fetch(f + '?v=' + CACHE, {cache:'reload'}).then(function(r){
+        if (!r.ok) throw new Error(f + ' ' + r.status);
+        return c.put(f, r);
+      });
+    }));
   }).then(function(){ return self.skipWaiting(); }));
 });
 self.addEventListener('activate', function(e){
