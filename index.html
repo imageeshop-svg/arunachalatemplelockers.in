@@ -168,6 +168,8 @@
   .cal th{font-weight:600;font-size:13px}
   .cal td span{display:block;border-radius:6px;background:#08842f;color:#fff;font-weight:600}
   .cal .pm span{background:#0a2fa3}
+  .cal .pm span{position:relative}
+  .calHid{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
 
   /* quick links under the hero buttons */
   .quick{display:flex;flex-wrap:wrap;gap:8px 14px;margin-top:16px}
@@ -269,153 +271,153 @@
     </ul>
   </section>
 
-  <!-- 25-12-2026: Pournami month calendar Dec 2026 - Dec 2027 (owner's request; replaces the start/end time table). To change a date, move class="pm" to another day. Where Pournami runs over two days, both the start day and the end day are marked. -->
-  <section id="pournami" lang="ta">
-    <h2>கோவில் தரிசன நாட்காட்டி · பௌர்ணமி 2026-2027</h2>
-    <p class="calKey"><span class="calDot" aria-hidden="true"></span>பௌர்ணமி</p>
+  <!-- 25-12-2026: Pournami month calendar Dec 2026 - Dec 2027 (owner's request; replaces the start/end time table). To change a date, swap the whole td cell (class="pm" and the hidden calKey word). Words change with the site language: see calTitle, calKey, calM1-12, calD0-6 in the script below. Where Pournami runs over two days, both the start day and the end day are marked. -->
+  <section id="pournami">
+    <h2 data-i18n="calTitle">Temple Darshan Calendar · Pournami (Full Moon) 2026-2027</h2>
+    <p class="calKey"><span class="calDot" aria-hidden="true"></span><span data-i18n="calKey">Pournami (full moon)</span></p>
     <div class="calGrid">
       <table class="cal">
-        <caption>டிசம்பர் 2026</caption>
-        <thead><tr><th scope="col" abbr="ஞாயிறு">ஞா</th><th scope="col" abbr="திங்கள்">தி</th><th scope="col" abbr="செவ்வாய்">செ</th><th scope="col" abbr="புதன்">பு</th><th scope="col" abbr="வியாழன்">வி</th><th scope="col" abbr="வெள்ளி">வெ</th><th scope="col" abbr="சனி">ச</th></tr></thead>
+        <caption><span data-i18n="calM12">December</span> 2026</caption>
+        <thead><tr><th scope="col" data-i18n="calD0">Sun</th><th scope="col" data-i18n="calD1">Mon</th><th scope="col" data-i18n="calD2">Tue</th><th scope="col" data-i18n="calD3">Wed</th><th scope="col" data-i18n="calD4">Thu</th><th scope="col" data-i18n="calD5">Fri</th><th scope="col" data-i18n="calD6">Sat</th></tr></thead>
         <tbody>
           <tr><td></td><td></td><td><span>1</span></td><td><span>2</span></td><td><span>3</span></td><td><span>4</span></td><td><span>5</span></td></tr>
           <tr><td><span>6</span></td><td><span>7</span></td><td><span>8</span></td><td><span>9</span></td><td><span>10</span></td><td><span>11</span></td><td><span>12</span></td></tr>
           <tr><td><span>13</span></td><td><span>14</span></td><td><span>15</span></td><td><span>16</span></td><td><span>17</span></td><td><span>18</span></td><td><span>19</span></td></tr>
-          <tr><td><span>20</span></td><td><span>21</span></td><td><span>22</span></td><td class="pm"><span title="பௌர்ணமி">23</span></td><td class="pm"><span title="பௌர்ணமி">24</span></td><td><span>25</span></td><td><span>26</span></td></tr>
+          <tr><td><span>20</span></td><td><span>21</span></td><td><span>22</span></td><td class="pm"><span>23 <i class="calHid" data-i18n="calKey">Pournami (full moon)</i></span></td><td class="pm"><span>24 <i class="calHid" data-i18n="calKey">Pournami (full moon)</i></span></td><td><span>25</span></td><td><span>26</span></td></tr>
           <tr><td><span>27</span></td><td><span>28</span></td><td><span>29</span></td><td><span>30</span></td><td><span>31</span></td><td></td><td></td></tr>
         </tbody>
       </table>
       <table class="cal">
-        <caption>ஜனவரி 2027</caption>
-        <thead><tr><th scope="col" abbr="ஞாயிறு">ஞா</th><th scope="col" abbr="திங்கள்">தி</th><th scope="col" abbr="செவ்வாய்">செ</th><th scope="col" abbr="புதன்">பு</th><th scope="col" abbr="வியாழன்">வி</th><th scope="col" abbr="வெள்ளி">வெ</th><th scope="col" abbr="சனி">ச</th></tr></thead>
+        <caption><span data-i18n="calM1">January</span> 2027</caption>
+        <thead><tr><th scope="col" data-i18n="calD0">Sun</th><th scope="col" data-i18n="calD1">Mon</th><th scope="col" data-i18n="calD2">Tue</th><th scope="col" data-i18n="calD3">Wed</th><th scope="col" data-i18n="calD4">Thu</th><th scope="col" data-i18n="calD5">Fri</th><th scope="col" data-i18n="calD6">Sat</th></tr></thead>
         <tbody>
           <tr><td></td><td></td><td></td><td></td><td></td><td><span>1</span></td><td><span>2</span></td></tr>
           <tr><td><span>3</span></td><td><span>4</span></td><td><span>5</span></td><td><span>6</span></td><td><span>7</span></td><td><span>8</span></td><td><span>9</span></td></tr>
           <tr><td><span>10</span></td><td><span>11</span></td><td><span>12</span></td><td><span>13</span></td><td><span>14</span></td><td><span>15</span></td><td><span>16</span></td></tr>
-          <tr><td><span>17</span></td><td><span>18</span></td><td><span>19</span></td><td><span>20</span></td><td class="pm"><span title="பௌர்ணமி">21</span></td><td class="pm"><span title="பௌர்ணமி">22</span></td><td><span>23</span></td></tr>
+          <tr><td><span>17</span></td><td><span>18</span></td><td><span>19</span></td><td><span>20</span></td><td class="pm"><span>21 <i class="calHid" data-i18n="calKey">Pournami (full moon)</i></span></td><td class="pm"><span>22 <i class="calHid" data-i18n="calKey">Pournami (full moon)</i></span></td><td><span>23</span></td></tr>
           <tr><td><span>24</span></td><td><span>25</span></td><td><span>26</span></td><td><span>27</span></td><td><span>28</span></td><td><span>29</span></td><td><span>30</span></td></tr>
           <tr><td><span>31</span></td><td></td><td></td><td></td><td></td><td></td><td></td></tr>
         </tbody>
       </table>
       <table class="cal">
-        <caption>பிப்ரவரி 2027</caption>
-        <thead><tr><th scope="col" abbr="ஞாயிறு">ஞா</th><th scope="col" abbr="திங்கள்">தி</th><th scope="col" abbr="செவ்வாய்">செ</th><th scope="col" abbr="புதன்">பு</th><th scope="col" abbr="வியாழன்">வி</th><th scope="col" abbr="வெள்ளி">வெ</th><th scope="col" abbr="சனி">ச</th></tr></thead>
+        <caption><span data-i18n="calM2">February</span> 2027</caption>
+        <thead><tr><th scope="col" data-i18n="calD0">Sun</th><th scope="col" data-i18n="calD1">Mon</th><th scope="col" data-i18n="calD2">Tue</th><th scope="col" data-i18n="calD3">Wed</th><th scope="col" data-i18n="calD4">Thu</th><th scope="col" data-i18n="calD5">Fri</th><th scope="col" data-i18n="calD6">Sat</th></tr></thead>
         <tbody>
           <tr><td></td><td><span>1</span></td><td><span>2</span></td><td><span>3</span></td><td><span>4</span></td><td><span>5</span></td><td><span>6</span></td></tr>
           <tr><td><span>7</span></td><td><span>8</span></td><td><span>9</span></td><td><span>10</span></td><td><span>11</span></td><td><span>12</span></td><td><span>13</span></td></tr>
-          <tr><td><span>14</span></td><td><span>15</span></td><td><span>16</span></td><td><span>17</span></td><td><span>18</span></td><td><span>19</span></td><td class="pm"><span title="பௌர்ணமி">20</span></td></tr>
+          <tr><td><span>14</span></td><td><span>15</span></td><td><span>16</span></td><td><span>17</span></td><td><span>18</span></td><td><span>19</span></td><td class="pm"><span>20 <i class="calHid" data-i18n="calKey">Pournami (full moon)</i></span></td></tr>
           <tr><td><span>21</span></td><td><span>22</span></td><td><span>23</span></td><td><span>24</span></td><td><span>25</span></td><td><span>26</span></td><td><span>27</span></td></tr>
           <tr><td><span>28</span></td><td></td><td></td><td></td><td></td><td></td><td></td></tr>
         </tbody>
       </table>
       <table class="cal">
-        <caption>மார்ச் 2027</caption>
-        <thead><tr><th scope="col" abbr="ஞாயிறு">ஞா</th><th scope="col" abbr="திங்கள்">தி</th><th scope="col" abbr="செவ்வாய்">செ</th><th scope="col" abbr="புதன்">பு</th><th scope="col" abbr="வியாழன்">வி</th><th scope="col" abbr="வெள்ளி">வெ</th><th scope="col" abbr="சனி">ச</th></tr></thead>
+        <caption><span data-i18n="calM3">March</span> 2027</caption>
+        <thead><tr><th scope="col" data-i18n="calD0">Sun</th><th scope="col" data-i18n="calD1">Mon</th><th scope="col" data-i18n="calD2">Tue</th><th scope="col" data-i18n="calD3">Wed</th><th scope="col" data-i18n="calD4">Thu</th><th scope="col" data-i18n="calD5">Fri</th><th scope="col" data-i18n="calD6">Sat</th></tr></thead>
         <tbody>
           <tr><td></td><td><span>1</span></td><td><span>2</span></td><td><span>3</span></td><td><span>4</span></td><td><span>5</span></td><td><span>6</span></td></tr>
           <tr><td><span>7</span></td><td><span>8</span></td><td><span>9</span></td><td><span>10</span></td><td><span>11</span></td><td><span>12</span></td><td><span>13</span></td></tr>
           <tr><td><span>14</span></td><td><span>15</span></td><td><span>16</span></td><td><span>17</span></td><td><span>18</span></td><td><span>19</span></td><td><span>20</span></td></tr>
-          <tr><td class="pm"><span title="பௌர்ணமி">21</span></td><td class="pm"><span title="பௌர்ணமி">22</span></td><td><span>23</span></td><td><span>24</span></td><td><span>25</span></td><td><span>26</span></td><td><span>27</span></td></tr>
+          <tr><td class="pm"><span>21 <i class="calHid" data-i18n="calKey">Pournami (full moon)</i></span></td><td class="pm"><span>22 <i class="calHid" data-i18n="calKey">Pournami (full moon)</i></span></td><td><span>23</span></td><td><span>24</span></td><td><span>25</span></td><td><span>26</span></td><td><span>27</span></td></tr>
           <tr><td><span>28</span></td><td><span>29</span></td><td><span>30</span></td><td><span>31</span></td><td></td><td></td><td></td></tr>
         </tbody>
       </table>
       <table class="cal">
-        <caption>ஏப்ரல் 2027</caption>
-        <thead><tr><th scope="col" abbr="ஞாயிறு">ஞா</th><th scope="col" abbr="திங்கள்">தி</th><th scope="col" abbr="செவ்வாய்">செ</th><th scope="col" abbr="புதன்">பு</th><th scope="col" abbr="வியாழன்">வி</th><th scope="col" abbr="வெள்ளி">வெ</th><th scope="col" abbr="சனி">ச</th></tr></thead>
+        <caption><span data-i18n="calM4">April</span> 2027</caption>
+        <thead><tr><th scope="col" data-i18n="calD0">Sun</th><th scope="col" data-i18n="calD1">Mon</th><th scope="col" data-i18n="calD2">Tue</th><th scope="col" data-i18n="calD3">Wed</th><th scope="col" data-i18n="calD4">Thu</th><th scope="col" data-i18n="calD5">Fri</th><th scope="col" data-i18n="calD6">Sat</th></tr></thead>
         <tbody>
           <tr><td></td><td></td><td></td><td></td><td><span>1</span></td><td><span>2</span></td><td><span>3</span></td></tr>
           <tr><td><span>4</span></td><td><span>5</span></td><td><span>6</span></td><td><span>7</span></td><td><span>8</span></td><td><span>9</span></td><td><span>10</span></td></tr>
           <tr><td><span>11</span></td><td><span>12</span></td><td><span>13</span></td><td><span>14</span></td><td><span>15</span></td><td><span>16</span></td><td><span>17</span></td></tr>
-          <tr><td><span>18</span></td><td><span>19</span></td><td class="pm"><span title="பௌர்ணமி">20</span></td><td><span>21</span></td><td><span>22</span></td><td><span>23</span></td><td><span>24</span></td></tr>
+          <tr><td><span>18</span></td><td><span>19</span></td><td class="pm"><span>20 <i class="calHid" data-i18n="calKey">Pournami (full moon)</i></span></td><td><span>21</span></td><td><span>22</span></td><td><span>23</span></td><td><span>24</span></td></tr>
           <tr><td><span>25</span></td><td><span>26</span></td><td><span>27</span></td><td><span>28</span></td><td><span>29</span></td><td><span>30</span></td><td></td></tr>
         </tbody>
       </table>
       <table class="cal">
-        <caption>மே 2027</caption>
-        <thead><tr><th scope="col" abbr="ஞாயிறு">ஞா</th><th scope="col" abbr="திங்கள்">தி</th><th scope="col" abbr="செவ்வாய்">செ</th><th scope="col" abbr="புதன்">பு</th><th scope="col" abbr="வியாழன்">வி</th><th scope="col" abbr="வெள்ளி">வெ</th><th scope="col" abbr="சனி">ச</th></tr></thead>
+        <caption><span data-i18n="calM5">May</span> 2027</caption>
+        <thead><tr><th scope="col" data-i18n="calD0">Sun</th><th scope="col" data-i18n="calD1">Mon</th><th scope="col" data-i18n="calD2">Tue</th><th scope="col" data-i18n="calD3">Wed</th><th scope="col" data-i18n="calD4">Thu</th><th scope="col" data-i18n="calD5">Fri</th><th scope="col" data-i18n="calD6">Sat</th></tr></thead>
         <tbody>
           <tr><td></td><td></td><td></td><td></td><td></td><td></td><td><span>1</span></td></tr>
           <tr><td><span>2</span></td><td><span>3</span></td><td><span>4</span></td><td><span>5</span></td><td><span>6</span></td><td><span>7</span></td><td><span>8</span></td></tr>
           <tr><td><span>9</span></td><td><span>10</span></td><td><span>11</span></td><td><span>12</span></td><td><span>13</span></td><td><span>14</span></td><td><span>15</span></td></tr>
-          <tr><td><span>16</span></td><td><span>17</span></td><td><span>18</span></td><td class="pm"><span title="பௌர்ணமி">19</span></td><td class="pm"><span title="பௌர்ணமி">20</span></td><td><span>21</span></td><td><span>22</span></td></tr>
+          <tr><td><span>16</span></td><td><span>17</span></td><td><span>18</span></td><td class="pm"><span>19 <i class="calHid" data-i18n="calKey">Pournami (full moon)</i></span></td><td class="pm"><span>20 <i class="calHid" data-i18n="calKey">Pournami (full moon)</i></span></td><td><span>21</span></td><td><span>22</span></td></tr>
           <tr><td><span>23</span></td><td><span>24</span></td><td><span>25</span></td><td><span>26</span></td><td><span>27</span></td><td><span>28</span></td><td><span>29</span></td></tr>
           <tr><td><span>30</span></td><td><span>31</span></td><td></td><td></td><td></td><td></td><td></td></tr>
         </tbody>
       </table>
       <table class="cal">
-        <caption>ஜூன் 2027</caption>
-        <thead><tr><th scope="col" abbr="ஞாயிறு">ஞா</th><th scope="col" abbr="திங்கள்">தி</th><th scope="col" abbr="செவ்வாய்">செ</th><th scope="col" abbr="புதன்">பு</th><th scope="col" abbr="வியாழன்">வி</th><th scope="col" abbr="வெள்ளி">வெ</th><th scope="col" abbr="சனி">ச</th></tr></thead>
+        <caption><span data-i18n="calM6">June</span> 2027</caption>
+        <thead><tr><th scope="col" data-i18n="calD0">Sun</th><th scope="col" data-i18n="calD1">Mon</th><th scope="col" data-i18n="calD2">Tue</th><th scope="col" data-i18n="calD3">Wed</th><th scope="col" data-i18n="calD4">Thu</th><th scope="col" data-i18n="calD5">Fri</th><th scope="col" data-i18n="calD6">Sat</th></tr></thead>
         <tbody>
           <tr><td></td><td></td><td><span>1</span></td><td><span>2</span></td><td><span>3</span></td><td><span>4</span></td><td><span>5</span></td></tr>
           <tr><td><span>6</span></td><td><span>7</span></td><td><span>8</span></td><td><span>9</span></td><td><span>10</span></td><td><span>11</span></td><td><span>12</span></td></tr>
-          <tr><td><span>13</span></td><td><span>14</span></td><td><span>15</span></td><td><span>16</span></td><td><span>17</span></td><td class="pm"><span title="பௌர்ணமி">18</span></td><td><span>19</span></td></tr>
+          <tr><td><span>13</span></td><td><span>14</span></td><td><span>15</span></td><td><span>16</span></td><td><span>17</span></td><td class="pm"><span>18 <i class="calHid" data-i18n="calKey">Pournami (full moon)</i></span></td><td><span>19</span></td></tr>
           <tr><td><span>20</span></td><td><span>21</span></td><td><span>22</span></td><td><span>23</span></td><td><span>24</span></td><td><span>25</span></td><td><span>26</span></td></tr>
           <tr><td><span>27</span></td><td><span>28</span></td><td><span>29</span></td><td><span>30</span></td><td></td><td></td><td></td></tr>
         </tbody>
       </table>
       <table class="cal">
-        <caption>ஜூலை 2027</caption>
-        <thead><tr><th scope="col" abbr="ஞாயிறு">ஞா</th><th scope="col" abbr="திங்கள்">தி</th><th scope="col" abbr="செவ்வாய்">செ</th><th scope="col" abbr="புதன்">பு</th><th scope="col" abbr="வியாழன்">வி</th><th scope="col" abbr="வெள்ளி">வெ</th><th scope="col" abbr="சனி">ச</th></tr></thead>
+        <caption><span data-i18n="calM7">July</span> 2027</caption>
+        <thead><tr><th scope="col" data-i18n="calD0">Sun</th><th scope="col" data-i18n="calD1">Mon</th><th scope="col" data-i18n="calD2">Tue</th><th scope="col" data-i18n="calD3">Wed</th><th scope="col" data-i18n="calD4">Thu</th><th scope="col" data-i18n="calD5">Fri</th><th scope="col" data-i18n="calD6">Sat</th></tr></thead>
         <tbody>
           <tr><td></td><td></td><td></td><td></td><td><span>1</span></td><td><span>2</span></td><td><span>3</span></td></tr>
           <tr><td><span>4</span></td><td><span>5</span></td><td><span>6</span></td><td><span>7</span></td><td><span>8</span></td><td><span>9</span></td><td><span>10</span></td></tr>
-          <tr><td><span>11</span></td><td><span>12</span></td><td><span>13</span></td><td><span>14</span></td><td><span>15</span></td><td><span>16</span></td><td class="pm"><span title="பௌர்ணமி">17</span></td></tr>
-          <tr><td class="pm"><span title="பௌர்ணமி">18</span></td><td><span>19</span></td><td><span>20</span></td><td><span>21</span></td><td><span>22</span></td><td><span>23</span></td><td><span>24</span></td></tr>
+          <tr><td><span>11</span></td><td><span>12</span></td><td><span>13</span></td><td><span>14</span></td><td><span>15</span></td><td><span>16</span></td><td class="pm"><span>17 <i class="calHid" data-i18n="calKey">Pournami (full moon)</i></span></td></tr>
+          <tr><td class="pm"><span>18 <i class="calHid" data-i18n="calKey">Pournami (full moon)</i></span></td><td><span>19</span></td><td><span>20</span></td><td><span>21</span></td><td><span>22</span></td><td><span>23</span></td><td><span>24</span></td></tr>
           <tr><td><span>25</span></td><td><span>26</span></td><td><span>27</span></td><td><span>28</span></td><td><span>29</span></td><td><span>30</span></td><td><span>31</span></td></tr>
         </tbody>
       </table>
       <table class="cal">
-        <caption>ஆகஸ்ட் 2027</caption>
-        <thead><tr><th scope="col" abbr="ஞாயிறு">ஞா</th><th scope="col" abbr="திங்கள்">தி</th><th scope="col" abbr="செவ்வாய்">செ</th><th scope="col" abbr="புதன்">பு</th><th scope="col" abbr="வியாழன்">வி</th><th scope="col" abbr="வெள்ளி">வெ</th><th scope="col" abbr="சனி">ச</th></tr></thead>
+        <caption><span data-i18n="calM8">August</span> 2027</caption>
+        <thead><tr><th scope="col" data-i18n="calD0">Sun</th><th scope="col" data-i18n="calD1">Mon</th><th scope="col" data-i18n="calD2">Tue</th><th scope="col" data-i18n="calD3">Wed</th><th scope="col" data-i18n="calD4">Thu</th><th scope="col" data-i18n="calD5">Fri</th><th scope="col" data-i18n="calD6">Sat</th></tr></thead>
         <tbody>
           <tr><td><span>1</span></td><td><span>2</span></td><td><span>3</span></td><td><span>4</span></td><td><span>5</span></td><td><span>6</span></td><td><span>7</span></td></tr>
           <tr><td><span>8</span></td><td><span>9</span></td><td><span>10</span></td><td><span>11</span></td><td><span>12</span></td><td><span>13</span></td><td><span>14</span></td></tr>
-          <tr><td><span>15</span></td><td class="pm"><span title="பௌர்ணமி">16</span></td><td class="pm"><span title="பௌர்ணமி">17</span></td><td><span>18</span></td><td><span>19</span></td><td><span>20</span></td><td><span>21</span></td></tr>
+          <tr><td><span>15</span></td><td class="pm"><span>16 <i class="calHid" data-i18n="calKey">Pournami (full moon)</i></span></td><td class="pm"><span>17 <i class="calHid" data-i18n="calKey">Pournami (full moon)</i></span></td><td><span>18</span></td><td><span>19</span></td><td><span>20</span></td><td><span>21</span></td></tr>
           <tr><td><span>22</span></td><td><span>23</span></td><td><span>24</span></td><td><span>25</span></td><td><span>26</span></td><td><span>27</span></td><td><span>28</span></td></tr>
           <tr><td><span>29</span></td><td><span>30</span></td><td><span>31</span></td><td></td><td></td><td></td><td></td></tr>
         </tbody>
       </table>
       <table class="cal">
-        <caption>செப்டம்பர் 2027</caption>
-        <thead><tr><th scope="col" abbr="ஞாயிறு">ஞா</th><th scope="col" abbr="திங்கள்">தி</th><th scope="col" abbr="செவ்வாய்">செ</th><th scope="col" abbr="புதன்">பு</th><th scope="col" abbr="வியாழன்">வி</th><th scope="col" abbr="வெள்ளி">வெ</th><th scope="col" abbr="சனி">ச</th></tr></thead>
+        <caption><span data-i18n="calM9">September</span> 2027</caption>
+        <thead><tr><th scope="col" data-i18n="calD0">Sun</th><th scope="col" data-i18n="calD1">Mon</th><th scope="col" data-i18n="calD2">Tue</th><th scope="col" data-i18n="calD3">Wed</th><th scope="col" data-i18n="calD4">Thu</th><th scope="col" data-i18n="calD5">Fri</th><th scope="col" data-i18n="calD6">Sat</th></tr></thead>
         <tbody>
           <tr><td></td><td></td><td></td><td><span>1</span></td><td><span>2</span></td><td><span>3</span></td><td><span>4</span></td></tr>
           <tr><td><span>5</span></td><td><span>6</span></td><td><span>7</span></td><td><span>8</span></td><td><span>9</span></td><td><span>10</span></td><td><span>11</span></td></tr>
-          <tr><td><span>12</span></td><td><span>13</span></td><td><span>14</span></td><td class="pm"><span title="பௌர்ணமி">15</span></td><td><span>16</span></td><td><span>17</span></td><td><span>18</span></td></tr>
+          <tr><td><span>12</span></td><td><span>13</span></td><td><span>14</span></td><td class="pm"><span>15 <i class="calHid" data-i18n="calKey">Pournami (full moon)</i></span></td><td><span>16</span></td><td><span>17</span></td><td><span>18</span></td></tr>
           <tr><td><span>19</span></td><td><span>20</span></td><td><span>21</span></td><td><span>22</span></td><td><span>23</span></td><td><span>24</span></td><td><span>25</span></td></tr>
           <tr><td><span>26</span></td><td><span>27</span></td><td><span>28</span></td><td><span>29</span></td><td><span>30</span></td><td></td><td></td></tr>
         </tbody>
       </table>
       <table class="cal">
-        <caption>அக்டோபர் 2027</caption>
-        <thead><tr><th scope="col" abbr="ஞாயிறு">ஞா</th><th scope="col" abbr="திங்கள்">தி</th><th scope="col" abbr="செவ்வாய்">செ</th><th scope="col" abbr="புதன்">பு</th><th scope="col" abbr="வியாழன்">வி</th><th scope="col" abbr="வெள்ளி">வெ</th><th scope="col" abbr="சனி">ச</th></tr></thead>
+        <caption><span data-i18n="calM10">October</span> 2027</caption>
+        <thead><tr><th scope="col" data-i18n="calD0">Sun</th><th scope="col" data-i18n="calD1">Mon</th><th scope="col" data-i18n="calD2">Tue</th><th scope="col" data-i18n="calD3">Wed</th><th scope="col" data-i18n="calD4">Thu</th><th scope="col" data-i18n="calD5">Fri</th><th scope="col" data-i18n="calD6">Sat</th></tr></thead>
         <tbody>
           <tr><td></td><td></td><td></td><td></td><td></td><td><span>1</span></td><td><span>2</span></td></tr>
           <tr><td><span>3</span></td><td><span>4</span></td><td><span>5</span></td><td><span>6</span></td><td><span>7</span></td><td><span>8</span></td><td><span>9</span></td></tr>
-          <tr><td><span>10</span></td><td><span>11</span></td><td><span>12</span></td><td><span>13</span></td><td class="pm"><span title="பௌர்ணமி">14</span></td><td class="pm"><span title="பௌர்ணமி">15</span></td><td><span>16</span></td></tr>
+          <tr><td><span>10</span></td><td><span>11</span></td><td><span>12</span></td><td><span>13</span></td><td class="pm"><span>14 <i class="calHid" data-i18n="calKey">Pournami (full moon)</i></span></td><td class="pm"><span>15 <i class="calHid" data-i18n="calKey">Pournami (full moon)</i></span></td><td><span>16</span></td></tr>
           <tr><td><span>17</span></td><td><span>18</span></td><td><span>19</span></td><td><span>20</span></td><td><span>21</span></td><td><span>22</span></td><td><span>23</span></td></tr>
           <tr><td><span>24</span></td><td><span>25</span></td><td><span>26</span></td><td><span>27</span></td><td><span>28</span></td><td><span>29</span></td><td><span>30</span></td></tr>
           <tr><td><span>31</span></td><td></td><td></td><td></td><td></td><td></td><td></td></tr>
         </tbody>
       </table>
       <table class="cal">
-        <caption>நவம்பர் 2027</caption>
-        <thead><tr><th scope="col" abbr="ஞாயிறு">ஞா</th><th scope="col" abbr="திங்கள்">தி</th><th scope="col" abbr="செவ்வாய்">செ</th><th scope="col" abbr="புதன்">பு</th><th scope="col" abbr="வியாழன்">வி</th><th scope="col" abbr="வெள்ளி">வெ</th><th scope="col" abbr="சனி">ச</th></tr></thead>
+        <caption><span data-i18n="calM11">November</span> 2027</caption>
+        <thead><tr><th scope="col" data-i18n="calD0">Sun</th><th scope="col" data-i18n="calD1">Mon</th><th scope="col" data-i18n="calD2">Tue</th><th scope="col" data-i18n="calD3">Wed</th><th scope="col" data-i18n="calD4">Thu</th><th scope="col" data-i18n="calD5">Fri</th><th scope="col" data-i18n="calD6">Sat</th></tr></thead>
         <tbody>
           <tr><td></td><td><span>1</span></td><td><span>2</span></td><td><span>3</span></td><td><span>4</span></td><td><span>5</span></td><td><span>6</span></td></tr>
-          <tr><td><span>7</span></td><td><span>8</span></td><td><span>9</span></td><td><span>10</span></td><td><span>11</span></td><td><span>12</span></td><td class="pm"><span title="பௌர்ணமி">13</span></td></tr>
-          <tr><td class="pm"><span title="பௌர்ணமி">14</span></td><td><span>15</span></td><td><span>16</span></td><td><span>17</span></td><td><span>18</span></td><td><span>19</span></td><td><span>20</span></td></tr>
+          <tr><td><span>7</span></td><td><span>8</span></td><td><span>9</span></td><td><span>10</span></td><td><span>11</span></td><td><span>12</span></td><td class="pm"><span>13 <i class="calHid" data-i18n="calKey">Pournami (full moon)</i></span></td></tr>
+          <tr><td class="pm"><span>14 <i class="calHid" data-i18n="calKey">Pournami (full moon)</i></span></td><td><span>15</span></td><td><span>16</span></td><td><span>17</span></td><td><span>18</span></td><td><span>19</span></td><td><span>20</span></td></tr>
           <tr><td><span>21</span></td><td><span>22</span></td><td><span>23</span></td><td><span>24</span></td><td><span>25</span></td><td><span>26</span></td><td><span>27</span></td></tr>
           <tr><td><span>28</span></td><td><span>29</span></td><td><span>30</span></td><td></td><td></td><td></td><td></td></tr>
         </tbody>
       </table>
       <table class="cal">
-        <caption>டிசம்பர் 2027</caption>
-        <thead><tr><th scope="col" abbr="ஞாயிறு">ஞா</th><th scope="col" abbr="திங்கள்">தி</th><th scope="col" abbr="செவ்வாய்">செ</th><th scope="col" abbr="புதன்">பு</th><th scope="col" abbr="வியாழன்">வி</th><th scope="col" abbr="வெள்ளி">வெ</th><th scope="col" abbr="சனி">ச</th></tr></thead>
+        <caption><span data-i18n="calM12">December</span> 2027</caption>
+        <thead><tr><th scope="col" data-i18n="calD0">Sun</th><th scope="col" data-i18n="calD1">Mon</th><th scope="col" data-i18n="calD2">Tue</th><th scope="col" data-i18n="calD3">Wed</th><th scope="col" data-i18n="calD4">Thu</th><th scope="col" data-i18n="calD5">Fri</th><th scope="col" data-i18n="calD6">Sat</th></tr></thead>
         <tbody>
           <tr><td></td><td></td><td></td><td><span>1</span></td><td><span>2</span></td><td><span>3</span></td><td><span>4</span></td></tr>
           <tr><td><span>5</span></td><td><span>6</span></td><td><span>7</span></td><td><span>8</span></td><td><span>9</span></td><td><span>10</span></td><td><span>11</span></td></tr>
-          <tr><td class="pm"><span title="பௌர்ணமி">12</span></td><td class="pm"><span title="பௌர்ணமி">13</span></td><td><span>14</span></td><td><span>15</span></td><td><span>16</span></td><td><span>17</span></td><td><span>18</span></td></tr>
+          <tr><td class="pm"><span>12 <i class="calHid" data-i18n="calKey">Pournami (full moon)</i></span></td><td class="pm"><span>13 <i class="calHid" data-i18n="calKey">Pournami (full moon)</i></span></td><td><span>14</span></td><td><span>15</span></td><td><span>16</span></td><td><span>17</span></td><td><span>18</span></td></tr>
           <tr><td><span>19</span></td><td><span>20</span></td><td><span>21</span></td><td><span>22</span></td><td><span>23</span></td><td><span>24</span></td><td><span>25</span></td></tr>
           <tr><td><span>26</span></td><td><span>27</span></td><td><span>28</span></td><td><span>29</span></td><td><span>30</span></td><td><span>31</span></td><td></td></tr>
         </tbody>
@@ -603,6 +605,9 @@
 (function(){
   var T = {
     ta: {
+      calTitle:"கோவில் தரிசன நாட்காட்டி · பௌர்ணமி 2026-2027", calKey:"பௌர்ணமி",
+      calM1:"ஜனவரி", calM2:"பிப்ரவரி", calM3:"மார்ச்", calM4:"ஏப்ரல்", calM5:"மே", calM6:"ஜூன்", calM7:"ஜூலை", calM8:"ஆகஸ்ட்", calM9:"செப்டம்பர்", calM10:"அக்டோபர்", calM11:"நவம்பர்", calM12:"டிசம்பர்",
+      calD0:"ஞா", calD1:"தி", calD2:"செ", calD3:"பு", calD4:"வி", calD5:"வெ", calD6:"ச",
       skip:"உள்ளடக்கத்திற்குச் செல்ல",
       brand:"அருணாசல டிஜிட்டல்<br>லக்கேஜ் லாக்கர்கள்",
       navBook:"லாக்கர் முன்பதிவு", navHow:"எப்படி பயன்படுத்துவது", navPrices:"கட்டணங்கள்", navFaq:"கேள்வி-பதில்", navContact:"தொடர்புக்கு",
@@ -679,6 +684,9 @@
       whyTitle:"", whyLead:"", whyQ:"திருவண்ணாமலை ஆன்மீகப் பயணிகளுக்கு லாக்கர் ஏன் தேவை?", why1:"<b>ஒரு நாள் பயணமா? ஹோட்டல் அறை தேவையில்லை.</b> உங்கள் பைகளை எங்களிடம் வைத்துவிட்டு, கோயிலில் தரிசனம் செய்து, கிரிவலம் சுற்றி, அதே நாளில் ஊருக்குத் திரும்புங்கள்.", why2:"ஹோட்டல் செக்-இன் நேரம் தாமதமாக உள்ளது", why3:"ஹோட்டலிலிருந்து முன்கூட்டியே வெளியேறிவிட்டீர்கள், உங்கள் பேருந்து அல்லது ரயில் இரவு தாமதமாகப் புறப்படுகிறது", why4:"கைகளில் சுமையின்றி கோயிலுக்கும் ஆசிரமங்களுக்கும் செல்ல விரும்புகிறீர்கள்", why5:"திருவண்ணாமலையைச் சுற்றி 14 கி.மீ. கிரிவலம் சென்று அனுபவியுங்கள்."
     },
     te: {
+      calTitle:"ఆలయ దర్శన క్యాలెండర్ · పౌర్ణమి 2026-2027", calKey:"పౌర్ణమి",
+      calM1:"జనవరి", calM2:"ఫిబ్రవరి", calM3:"మార్చి", calM4:"ఏప్రిల్", calM5:"మే", calM6:"జూన్", calM7:"జూలై", calM8:"ఆగస్టు", calM9:"సెప్టెంబర్", calM10:"అక్టోబర్", calM11:"నవంబర్", calM12:"డిసెంబర్",
+      calD0:"ఆ", calD1:"సో", calD2:"మం", calD3:"బు", calD4:"గు", calD5:"శు", calD6:"శ",
       skip:"విషయానికి వెళ్ళండి",
       brand:"అరుణాచల డిజిటల్<br>లగేజ్ లాకర్లు",
       navBook:"లాకర్ బుకింగ్", navHow:"ఎలా ఉపయోగించాలి", navPrices:"చార్జీలు", navFaq:"ప్రశ్నలు-జవాబులు", navContact:"సంప్రదించండి",
