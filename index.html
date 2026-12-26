@@ -171,6 +171,16 @@
   .cal .pm span{position:relative}
   .calHid{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
 
+  /* Girivalam guide card */
+  .gvCard{display:grid;grid-template-columns:1fr 1fr;gap:22px;align-items:center;background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);padding:18px}
+  .gvCard img{display:block;width:100%;height:auto;border-radius:12px;border:1px solid var(--line)}
+  .gvSay{padding:0 0 16px;margin:0 0 16px;border-bottom:1px solid var(--line)}
+  .gvSay:last-child{padding:0;margin:0;border:0}
+  .gvSay p{margin:0 0 10px;font-size:15px}
+  .gvSay .btn{width:100%}
+  .gvSay .note{margin:8px 0 0;font-size:14px}
+  @media (max-width:700px){ .gvCard{grid-template-columns:1fr;padding:14px} }
+
   /* quick links under the hero buttons */
   .quick{display:flex;flex-wrap:wrap;gap:8px 14px;margin-top:16px}
   .quick a{color:#fff;font-size:15px;font-weight:600;text-decoration:underline;text-underline-offset:3px;padding:8px 0;min-height:44px;display:inline-flex;align-items:center}
@@ -214,6 +224,7 @@
       <a href="darshan.html" target="_blank" rel="noopener" data-i18n="darshanNav">Temple darshan booking</a>
       <a href="request.html">Check-in / Check-out</a>
       <a href="#pournami">Pournami 2027</a>
+      <a href="girivalam/" data-i18n="navGv">Girivalam map</a>
       <a href="#how" data-i18n="navHow">How it works</a>
       <a href="#prices" data-i18n="navPrices">Prices</a>
       <a href="#faq" data-i18n="navFaq">FAQ</a>
@@ -425,6 +436,32 @@
     </div>
   </section>
 
+  <!-- 26-12-2026: Girivalam guide (owner's request). The guide itself is the page girivalam/index.html. The notice always shows Tamil, Telugu and English together, so it does not follow the language buttons. -->
+  <section id="girivalam">
+    <h2 data-i18n="gvTitle">Girivalam guide to the Ashta Lingams</h2>
+    <p class="lead" data-i18n="gvLead">See the eight lingams on the 14 km path, in walking order. Voice in Tamil, Telugu and English.</p>
+    <div class="gvCard">
+      <a href="girivalam/"><img src="girivalam/map-preview.jpg" width="1092" height="782" loading="lazy" alt="Map of the eight Ashta Lingams around Arunachala hill, numbered in walking order"></a>
+      <div>
+        <div class="gvSay" lang="ta">
+          <p><b>கிரிவலம் செல்கிறீர்களா?</b> இந்த வரைபடத்தையும் குரல் வழிகாட்டியையும் உங்கள் Android கைபேசியில் வைக்கவும். Chrome-இல் திறந்து, “நிறுவு” என்பதைத் தொடவும். பிறகு தொடங்கு என்பதை அழுத்தி, திரையை ஒளிர்ந்தே வைக்கவும்.</p>
+          <a class="btn solid" href="girivalam/?lang=ta">கிரிவல வழிகாட்டியைத் திறக்க</a>
+          <p class="note">சோதனைப் பதிப்பு: இப்போது இந்திர லிங்கத்தின் குரல் அறிவிப்பு மட்டுமே செயல்படுகிறது.</p>
+        </div>
+        <div class="gvSay" lang="te">
+          <p><b>గిరివలం చేస్తున్నారా?</b> ఈ మ్యాప్‌ను, వాయిస్ గైడ్‌ను మీ Android ఫోన్‌లో పెట్టుకోండి. Chrome లో తెరిచి, “ఇన్‌స్టాల్” నొక్కండి. తర్వాత ప్రారంభించు నొక్కి, స్క్రీన్‌ను ఆన్‌లో ఉంచండి.</p>
+          <a class="btn solid" href="girivalam/?lang=te">గిరివలం గైడ్ తెరవండి</a>
+          <p class="note">పరీక్షా వెర్షన్: ప్రస్తుతం ఇంద్ర లింగం వాయిస్ అలర్ట్ మాత్రమే పనిచేస్తుంది.</p>
+        </div>
+        <div class="gvSay" lang="en">
+          <p><b>Walking Girivalam?</b> Put this map and voice guide on your Android phone. Open it in Chrome and tap Install. Then press Start and keep the screen on.</p>
+          <a class="btn solid" href="girivalam/?lang=en">Open the Girivalam guide</a>
+          <p class="note">Test version: for now only the Indra Lingam voice alert is active.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
   <section id="how">
     <h2 data-i18n="howTitle">How it works</h2>
     <p class="lead" data-i18n="howLead">Book online, on the app or at the shop – registration optional.</p>
@@ -605,6 +642,7 @@
 (function(){
   var T = {
     ta: {
+      navGv:"கிரிவல வரைபடம்", gvTitle:"அஷ்ட லிங்க கிரிவல வழிகாட்டி", gvLead:"14 கி.மீ. பாதையில் உள்ள அஷ்ட லிங்கங்களை நடக்கும் வரிசையில் பாருங்கள். தமிழ், தெலுங்கு, ஆங்கிலத்தில் குரல்.",
       calTitle:"கோவில் தரிசன நாட்காட்டி · பௌர்ணமி 2026-2027", calKey:"பௌர்ணமி",
       calM1:"ஜனவரி", calM2:"பிப்ரவரி", calM3:"மார்ச்", calM4:"ஏப்ரல்", calM5:"மே", calM6:"ஜூன்", calM7:"ஜூலை", calM8:"ஆகஸ்ட்", calM9:"செப்டம்பர்", calM10:"அக்டோபர்", calM11:"நவம்பர்", calM12:"டிசம்பர்",
       calD0:"ஞா", calD1:"தி", calD2:"செ", calD3:"பு", calD4:"வி", calD5:"வெ", calD6:"ச",
@@ -684,6 +722,7 @@
       whyTitle:"", whyLead:"", whyQ:"திருவண்ணாமலை ஆன்மீகப் பயணிகளுக்கு லாக்கர் ஏன் தேவை?", why1:"<b>ஒரு நாள் பயணமா? ஹோட்டல் அறை தேவையில்லை.</b> உங்கள் பைகளை எங்களிடம் வைத்துவிட்டு, கோயிலில் தரிசனம் செய்து, கிரிவலம் சுற்றி, அதே நாளில் ஊருக்குத் திரும்புங்கள்.", why2:"ஹோட்டல் செக்-இன் நேரம் தாமதமாக உள்ளது", why3:"ஹோட்டலிலிருந்து முன்கூட்டியே வெளியேறிவிட்டீர்கள், உங்கள் பேருந்து அல்லது ரயில் இரவு தாமதமாகப் புறப்படுகிறது", why4:"கைகளில் சுமையின்றி கோயிலுக்கும் ஆசிரமங்களுக்கும் செல்ல விரும்புகிறீர்கள்", why5:"திருவண்ணாமலையைச் சுற்றி 14 கி.மீ. கிரிவலம் சென்று அனுபவியுங்கள்."
     },
     te: {
+      navGv:"గిరివలం మ్యాప్", gvTitle:"అష్ట లింగాల గిరివలం గైడ్", gvLead:"14 కి.మీ. మార్గంలోని అష్ట లింగాలను నడిచే క్రమంలో చూడండి. తమిళం, తెలుగు, ఇంగ్లీష్‌లో వాయిస్.",
       calTitle:"ఆలయ దర్శన క్యాలెండర్ · పౌర్ణమి 2026-2027", calKey:"పౌర్ణమి",
       calM1:"జనవరి", calM2:"ఫిబ్రవరి", calM3:"మార్చి", calM4:"ఏప్రిల్", calM5:"మే", calM6:"జూన్", calM7:"జూలై", calM8:"ఆగస్టు", calM9:"సెప్టెంబర్", calM10:"అక్టోబర్", calM11:"నవంబర్", calM12:"డిసెంబర్",
       calD0:"ఆ", calD1:"సో", calD2:"మం", calD3:"బు", calD4:"గు", calD5:"శు", calD6:"శ",

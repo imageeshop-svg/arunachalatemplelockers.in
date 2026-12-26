@@ -1,0 +1,16 @@
+{
+  "id": "/girivalam/",
+  "name": "Girivalam Guide – Ashta Lingams",
+  "short_name": "Girivalam",
+  "description": "Map and voice guide to the eight lingams on the Girivalam path, Tiruvannamalai",
+  "start_url": "/girivalam/",
+  "scope": "/girivalam/",
+  "display": "standalone",
+  "background_color": "#fbf7f0",
+  "theme_color": "#7a1f2b",
+  "icons": [
+    {"src": "icon-192.png", "sizes": "192x192", "type": "image/png"},
+    {"src": "icon-512.png", "sizes": "512x512", "type": "image/png"},
+    {"src": "icon-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable"}
+  ]
+}

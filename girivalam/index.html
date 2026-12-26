@@ -1,0 +1,281 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<script>if(location.protocol==='http:'&&location.hostname!=='localhost')location.replace('https://'+location.host+location.pathname+location.search);</script>
+<title>Girivalam Guide – Ashta Lingams, Tiruvannamalai</title>
+<meta name="description" content="Map and voice guide to the eight lingams on the Girivalam path around Arunachala hill, in Tamil, Telugu and English.">
+<meta name="theme-color" content="#7a1f2b">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-192.png">
+<link rel="stylesheet" href="leaflet.css">
+<style>
+  :root{--bg:#fbf7f0;--surface:#fff;--ink:#2a1a14;--muted:#5f4f46;--maroon:#7a1f2b;--saffron:#f4b942;--line:#eadfd2}
+  *{box-sizing:border-box}
+  [hidden]{display:none!important}
+  body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.6 system-ui,"Noto Sans Tamil","Noto Sans Telugu",sans-serif}
+  a{color:var(--maroon)}
+  :focus-visible{outline:3px solid var(--saffron);outline-offset:2px}
+  header{background:var(--maroon);color:#fff;padding:10px 0}
+  .wrap{max-width:760px;margin:0 auto;padding:0 16px}
+  header .wrap{display:flex;flex-wrap:wrap;gap:8px 16px;align-items:center;justify-content:space-between}
+  h1{font-size:21px;line-height:1.3;margin:0}
+  h2{font-size:20px;line-height:1.35;color:var(--maroon);margin:28px 0 8px}
+  p{margin:0 0 12px}
+  .langs{display:flex;gap:6px}
+  .langs button{font:inherit;font-size:16px;min-height:44px;padding:6px 14px;border:1px solid #fff;border-radius:10px;background:transparent;color:#fff;cursor:pointer}
+  .langs button[aria-pressed="true"]{background:#fff;color:var(--maroon);font-weight:700}
+  .test{border-left:4px solid var(--saffron);background:#fff4dd;padding:10px 14px;margin:16px 0;font-size:15px}
+  .ctl{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin:0 0 12px}
+  button.b,select{font:inherit;min-height:52px;padding:10px 16px;border-radius:12px;border:1px solid var(--muted);background:var(--surface);color:var(--ink);cursor:pointer}
+  button.main{background:var(--maroon);border-color:var(--maroon);color:#fff;font-weight:700}
+  #installBtn{width:100%;margin:0 0 14px}
+  #start,#stop{flex:1 1 100%;font-size:19px;min-height:60px}
+  #status{background:#f4ead8;border-radius:12px;padding:12px 14px;font-weight:600}
+  .small{font-size:15px;color:var(--muted)}
+  #status + .small{margin:8px 0 0}
+  #map{position:relative;isolation:isolate;height:min(60vh,520px);min-height:340px;margin:14px 0;border:1px solid var(--line);border-radius:14px;background:#f3efe6;overflow:hidden}
+  .pin{line-height:28px;text-align:center;border-radius:50%;background:var(--maroon);color:#fff;font-weight:700;font-size:15px;border:2px solid #fff;box-shadow:0 1px 5px rgba(0,0,0,.45)}
+  .install{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:4px 16px 14px;margin-top:28px}
+  .install h2{margin-top:14px}
+  ol,ul{padding-left:26px;margin:0 0 12px} li{margin:0 0 8px}
+  footer{padding:20px 0 40px}
+</style>
+</head>
+<body>
+<header><div class="wrap">
+  <h1 data-t="title"></h1>
+  <div class="langs" role="group" aria-label="Language">
+    <button type="button" data-lang="ta" lang="ta">தமிழ்</button><button type="button" data-lang="te" lang="te">తెలుగు</button><button type="button" data-lang="en" lang="en">English</button>
+  </div>
+</div></header>
+<main class="wrap">
+  <p class="test" role="note" data-t="test"></p>
+  <div class="ctl">
+    <button type="button" class="b main" id="start" data-t="start"></button>
+    <button type="button" class="b" id="stop" data-t="stop" hidden></button>
+    <button type="button" class="b" id="voice" data-t="voice"></button>
+    <label><span data-t="dist"></span>
+      <select id="radius"><option value="100">100 m</option><option value="150" selected>150 m</option><option value="250">250 m</option><option value="300">300 m</option></select></label>
+  </div>
+  <div id="status" role="status" aria-live="polite"></div>
+  <p class="small" id="voiceNote" hidden></p>
+  <p class="small" id="screenNote" hidden></p>
+  <div id="map"></div>
+  <h2 data-t="order"></h2>
+  <p data-t="lead"></p>
+  <ol id="list"></ol>
+
+  <section class="install" id="install">
+    <h2 data-t="insT"></h2>
+    <p data-t="insP"></p>
+    <button type="button" class="b main" id="installBtn" data-t="insB" hidden></button>
+    <ol><li data-t="ins1"></li><li data-t="ins2"></li><li data-t="ins3"></li></ol>
+    <p class="small" data-t="insIos"></p>
+  </section>
+
+  <h2 data-t="tipT"></h2>
+  <ul><li data-t="tip1"></li><li data-t="tip2"></li><li data-t="tip3"></li><li data-t="tip4"></li></ul>
+  <footer><a href="/" data-t="home"></a></footer>
+</main>
+<script src="leaflet.js"></script>
+<script src="basemap.js"></script>
+<script>
+(function(){
+  // Map positions [latitude, longitude]. Sources, checked 26-12-2026: OpenStreetMap (2: published GPS point), each within 45 m of Google Maps.
+  // alert:true turns on the voice alert for that lingam. Turn one on only after checking the place on site.
+  var L8 = [
+    {n:1, lat:12.2292447, lon:79.0703881, alert:true},
+    {n:2, lat:12.2242010, lon:79.0591330, alert:false},
+    {n:3, lat:12.2264435, lon:79.0444003, alert:false},
+    {n:4, lat:12.2346578, lon:79.0323142, alert:false},
+    {n:5, lat:12.2494334, lon:79.0346694, alert:false},
+    {n:6, lat:12.2576443, lon:79.0473730, alert:false},
+    {n:7, lat:12.2552002, lon:79.0609685, alert:false},
+    {n:8, lat:12.2452092, lon:79.0741390, alert:false}
+  ];
+  var W = {
+    en:{title:"Girivalam Guide", order:"Ashta Lingams in walking order", lead:"Walk clockwise, with Arunachala hill on your right.",
+      test:"<b>Test version.</b> This guide is being trialled and is not an official pilgrim service. Only the Indra Lingam voice alert is active. The other seven places come from public maps and have not yet been checked on site.",
+      start:"Start voice guide", stop:"Stop", voice:"Test voice", dist:"Alert distance",
+      off:"The voice guide is off. Press Start and allow location.", ask:"Asking for location permission…", on:"The voice guide is on. Location accurate to about {a} m.",
+      near:"You are near {name}, lingam number {n}.", stopped:"The voice guide has stopped.",
+      denied:"Location was refused. Allow location for this website in Chrome settings, then press Start again. The map still works without it.",
+      none:"Your location is not available right now. Check that GPS is on. The guide continues when your location is found.",
+      noLoc:"This browser does not provide location.", ready:"The voice guide is ready. Please walk safely.",
+      noVoice:"This phone has no English voice. You will hear a bell and feel a vibration instead, and the message shows here.",
+      awake:"The screen will stay on while the guide is running.", asleep:"This phone may switch its screen off. Alerts stop when the screen is off, so set a longer screen time in phone settings.", you:"You are here",
+      insT:"Put this guide on your phone", insP:"It opens like an app and works even when the network is weak. No Play Store and no APK file needed.", insB:"Install the guide",
+      ins1:"Open this page in Chrome on your Android phone.", ins2:"Tap the ⋮ menu at the top right, then “Add to Home screen” or “Install app”.", ins3:"Tap Install. Open “Girivalam” from your home screen.",
+      insIos:"iPhone: open in Safari, tap Share, then “Add to Home Screen”.",
+      tipT:"Before you start walking", tip1:"Open the guide once at home or in your room, while the network is good.", tip2:"Charge your phone fully and carry a power bank. GPS and a lit screen use a lot of battery.", tip3:"Keep this page open and the screen on. Alerts stop if you lock the phone or open another app.", tip4:"Raise the media volume. Your location is used only on your phone and is not sent to us.",
+      home:"Arunachala Digital Luggage Lockers – home page",
+      L:["Indra Lingam","Agni Lingam","Yama Lingam","Niruthi Lingam","Varuna Lingam","Vayu Lingam","Kubera Lingam","Esanya Lingam"], D:["East","South-East","South","South-West","West","North-West","North","North-East"]},
+    ta:{title:"கிரிவல வழிகாட்டி", order:"நடக்கும் வரிசையில் அஷ்ட லிங்கங்கள்", lead:"அருணாசல மலை உங்கள் வலப்பக்கம் இருக்குமாறு, கடிகாரச் சுற்றில் நடக்கவும்.",
+      test:"<b>சோதனைப் பதிப்பு.</b> இந்த வழிகாட்டி சோதனையில் உள்ளது; இது அதிகாரப்பூர்வ பக்தர் சேவை அல்ல. இந்திர லிங்கத்தின் குரல் அறிவிப்பு மட்டுமே செயல்படுகிறது. மற்ற ஏழு இடங்கள் பொது வரைபடங்களிலிருந்து எடுக்கப்பட்டவை; நேரில் இன்னும் சரிபார்க்கப்படவில்லை.",
+      start:"குரல் வழிகாட்டியைத் தொடங்கு", stop:"நிறுத்து", voice:"குரலைச் சோதிக்க", dist:"அறிவிப்பு தூரம்",
+      off:"குரல் வழிகாட்டி நிறுத்தப்பட்டுள்ளது. தொடங்கு பொத்தானை அழுத்தி, இருப்பிட அனுமதி கொடுக்கவும்.", ask:"இருப்பிட அனுமதி கேட்கப்படுகிறது…", on:"குரல் வழிகாட்டி இயங்குகிறது. இருப்பிடத் துல்லியம் சுமார் {a} மீ.",
+      near:"நீங்கள் {name} அருகில் இருக்கிறீர்கள். இது {n}-வது லிங்கம்.", stopped:"குரல் வழிகாட்டி நிறுத்தப்பட்டது.",
+      denied:"இருப்பிட அனுமதி மறுக்கப்பட்டது. Chrome அமைப்புகளில் இந்த இணையதளத்திற்கு அனுமதி கொடுத்து, மீண்டும் தொடங்கவும். அனுமதி இல்லாமலும் வரைபடத்தைப் பார்க்கலாம்.",
+      none:"இப்போது உங்கள் இருப்பிடம் கிடைக்கவில்லை. GPS இயக்கத்தில் உள்ளதா என்று பார்க்கவும். இருப்பிடம் கிடைத்ததும் வழிகாட்டி தொடரும்.",
+      noLoc:"இந்த உலாவியில் இருப்பிட வசதி இல்லை.", ready:"குரல் வழிகாட்டி தயார். பாதுகாப்பாக நடக்கவும்.",
+      noVoice:"இந்தக் கைபேசியில் தமிழ்க் குரல் இல்லை. அதற்குப் பதிலாக மணி ஒலியும் அதிர்வும் வரும்; செய்தி இங்கே தெரியும்.",
+      awake:"வழிகாட்டி இயங்கும்போது திரை அணையாமல் இருக்கும்.", asleep:"இந்தக் கைபேசியின் திரை அணையலாம். திரை அணைந்தால் அறிவிப்புகள் வராது. கைபேசி அமைப்புகளில் திரை நேரத்தை அதிகமாக்கவும்.", you:"நீங்கள் இங்கே இருக்கிறீர்கள்",
+      insT:"இந்த வழிகாட்டியை உங்கள் கைபேசியில் வைக்கவும்", insP:"இது ஒரு செயலி போலத் திறக்கும்; நெட்வொர்க் குறைவாக இருந்தாலும் வேலை செய்யும். Play Store அல்லது APK கோப்பு தேவையில்லை.", insB:"வழிகாட்டியை நிறுவு",
+      ins1:"உங்கள் Android கைபேசியில் இந்தப் பக்கத்தை Chrome-இல் திறக்கவும்.", ins2:"மேலே வலப்பக்கம் உள்ள ⋮ மெனுவைத் தொட்டு, “Add to Home screen” அல்லது “Install app” என்பதைத் தொடவும்.", ins3:"Install என்பதைத் தொடவும். பிறகு முகப்புத் திரையில் “Girivalam” என்பதைத் திறக்கவும்.",
+      insIos:"iPhone: Safari-இல் திறந்து, Share, பிறகு “Add to Home Screen” என்பதைத் தொடவும்.",
+      tipT:"நடக்கத் தொடங்கும் முன்", tip1:"நெட்வொர்க் நன்றாக இருக்கும்போது, வீட்டிலோ அறையிலோ வழிகாட்டியை ஒருமுறை திறக்கவும்.", tip2:"கைபேசியை முழுமையாக சார்ஜ் செய்து, பவர் பேங்க் எடுத்துச் செல்லவும். GPS மற்றும் ஒளிரும் திரை அதிக பேட்டரியைப் பயன்படுத்தும்.", tip3:"இந்தப் பக்கத்தைத் திறந்தும் திரையை ஒளிர்ந்தும் வைக்கவும். கைபேசியைப் பூட்டினாலோ வேறு செயலியைத் திறந்தாலோ அறிவிப்புகள் நிற்கும்.", tip4:"மீடியா ஒலியளவைக் கூட்டவும். உங்கள் இருப்பிடம் உங்கள் கைபேசியில் மட்டுமே பயன்படுத்தப்படும்; எங்களுக்கு அனுப்பப்படாது.",
+      home:"அருணாசல டிஜிட்டல் லக்கேஜ் லாக்கர்ஸ் – முகப்புப் பக்கம்",
+      L:["இந்திர லிங்கம்","அக்னி லிங்கம்","எம லிங்கம்","நிருதி லிங்கம்","வருண லிங்கம்","வாயு லிங்கம்","குபேர லிங்கம்","ஈசான்ய லிங்கம்"], D:["கிழக்கு","தென்கிழக்கு","தெற்கு","தென்மேற்கு","மேற்கு","வடமேற்கு","வடக்கு","வடகிழக்கு"]},
+    te:{title:"గిరివలం గైడ్", order:"నడిచే క్రమంలో అష్ట లింగాలు", lead:"అరుణాచల కొండ మీ కుడి వైపు ఉండేలా సవ్యదిశలో నడవండి.",
+      test:"<b>పరీక్షా వెర్షన్.</b> ఈ గైడ్ పరీక్షలో ఉంది; ఇది అధికారిక భక్తుల సేవ కాదు. ఇంద్ర లింగం వాయిస్ అలర్ట్ మాత్రమే పనిచేస్తుంది. మిగతా ఏడు స్థలాలు పబ్లిక్ మ్యాప్‌ల నుండి తీసుకున్నవి; ఇంకా అక్కడికి వెళ్లి సరిచూడలేదు.",
+      start:"వాయిస్ గైడ్ ప్రారంభించండి", stop:"ఆపండి", voice:"వాయిస్ పరీక్షించండి", dist:"అలర్ట్ దూరం",
+      off:"వాయిస్ గైడ్ ఆఫ్‌లో ఉంది. ప్రారంభించు నొక్కి, లొకేషన్ అనుమతి ఇవ్వండి.", ask:"లొకేషన్ అనుమతి అడుగుతోంది…", on:"వాయిస్ గైడ్ పనిచేస్తోంది. లొకేషన్ ఖచ్చితత్వం సుమారు {a} మీ.",
+      near:"మీరు {name} దగ్గర ఉన్నారు. ఇది {n}వ లింగం.", stopped:"వాయిస్ గైడ్ ఆపబడింది.",
+      denied:"లొకేషన్ అనుమతి ఇవ్వలేదు. Chrome సెట్టింగ్‌లలో ఈ వెబ్‌సైట్‌కు అనుమతి ఇచ్చి, మళ్లీ ప్రారంభించండి. అనుమతి లేకపోయినా మ్యాప్ చూడవచ్చు.",
+      none:"ప్రస్తుతం మీ లొకేషన్ దొరకడం లేదు. GPS ఆన్‌లో ఉందో చూడండి. లొకేషన్ దొరికిన తర్వాత గైడ్ కొనసాగుతుంది.",
+      noLoc:"ఈ బ్రౌజర్‌లో లొకేషన్ సౌకర్యం లేదు.", ready:"వాయిస్ గైడ్ సిద్ధంగా ఉంది. జాగ్రత్తగా నడవండి.",
+      noVoice:"ఈ ఫోన్‌లో తెలుగు వాయిస్ లేదు. దానికి బదులు గంట శబ్దం, వైబ్రేషన్ వస్తాయి; సందేశం ఇక్కడ కనిపిస్తుంది.",
+      awake:"గైడ్ పనిచేస్తున్నంత సేపు స్క్రీన్ ఆన్‌లో ఉంటుంది.", asleep:"ఈ ఫోన్ స్క్రీన్ ఆఫ్ కావచ్చు. స్క్రీన్ ఆఫ్ అయితే అలర్ట్‌లు రావు. ఫోన్ సెట్టింగ్‌లలో స్క్రీన్ సమయాన్ని పెంచండి.", you:"మీరు ఇక్కడ ఉన్నారు",
+      insT:"ఈ గైడ్‌ను మీ ఫోన్‌లో పెట్టుకోండి", insP:"ఇది యాప్‌లా తెరుచుకుంటుంది; నెట్‌వర్క్ బలహీనంగా ఉన్నా పనిచేస్తుంది. Play Store లేదా APK ఫైల్ అవసరం లేదు.", insB:"గైడ్‌ను ఇన్‌స్టాల్ చేయండి",
+      ins1:"మీ Android ఫోన్‌లో ఈ పేజీని Chrome లో తెరవండి.", ins2:"పైన కుడి వైపు ఉన్న ⋮ మెనూ నొక్కి, “Add to Home screen” లేదా “Install app” నొక్కండి.", ins3:"Install నొక్కండి. తర్వాత హోమ్ స్క్రీన్‌లో “Girivalam” తెరవండి.",
+      insIos:"iPhone: Safari లో తెరిచి, Share నొక్కి, “Add to Home Screen” ఎంచుకోండి.",
+      tipT:"నడక ప్రారంభించే ముందు", tip1:"నెట్‌వర్క్ బాగున్నప్పుడు, ఇంట్లో లేదా గదిలో గైడ్‌ను ఒకసారి తెరవండి.", tip2:"ఫోన్‌ను పూర్తిగా ఛార్జ్ చేసి, పవర్ బ్యాంక్ తీసుకెళ్లండి. GPS, వెలిగే స్క్రీన్ ఎక్కువ బ్యాటరీ వాడతాయి.", tip3:"ఈ పేజీని తెరిచి, స్క్రీన్‌ను ఆన్‌లో ఉంచండి. ఫోన్ లాక్ చేసినా, వేరే యాప్ తెరిచినా అలర్ట్‌లు ఆగిపోతాయి.", tip4:"మీడియా వాల్యూమ్ పెంచండి. మీ లొకేషన్ మీ ఫోన్‌లో మాత్రమే వాడబడుతుంది; మాకు పంపబడదు.",
+      home:"అరుణాచల డిజిటల్ లగేజ్ లాకర్స్ – హోమ్ పేజీ",
+      L:["ఇంద్ర లింగం","అగ్ని లింగం","యమ లింగం","నిరుతి లింగం","వరుణ లింగం","వాయు లింగం","కుబేర లింగం","ఈశాన్య లింగం"], D:["తూర్పు","ఆగ్నేయం","దక్షిణం","నైరుతి","పడమర","వాయవ్యం","ఉత్తరం","ఈశాన్యం"]}
+  };
+  function el(id){ return document.getElementById(id); }
+  var lang = 'en', last = ['off'], watchId = null, lastAlert = -1, lastAlertAt = 0, lock = null, bell = null;
+  function words(key, v){
+    v = v || {};
+    return W[lang][key].replace('{a}', v.a).replace('{n}', v.n).replace('{name}', v.n ? W[lang].L[v.n - 1] : '');
+  }
+  function show(key, v){ last = [key, v]; var t = words(key, v); if (el('status').textContent !== t) el('status').textContent = t; }
+  function note(id, key){ el(id).hidden = !key; el(id).dataset.key = key || ''; el(id).textContent = key ? words(key) : ''; }
+
+  /* ---- voice, or a bell when the phone has no voice for the chosen language ---- */
+  function findVoice(){ // undefined: list not ready, null: no voice for this language
+    if (!('speechSynthesis' in window)) return null;
+    var vs = speechSynthesis.getVoices();
+    if (!vs.length) return undefined;
+    var m = vs.filter(function(v){ return v.lang.toLowerCase().slice(0, 2) === lang; });
+    return m.filter(function(v){ return /in$/i.test(v.lang); })[0] || m[0] || null;
+  }
+  function ring(){
+    if (!bell) return;
+    [0, .5, 1].forEach(function(t){
+      var o = bell.createOscillator(), g = bell.createGain(), at = bell.currentTime + t;
+      o.frequency.value = 880; g.gain.setValueAtTime(.5, at); g.gain.exponentialRampToValueAtTime(.001, at + .45);
+      o.connect(g); g.connect(bell.destination); o.start(at); o.stop(at + .45);
+    });
+  }
+  function speak(key, v){
+    var voice = findVoice();
+    note('voiceNote', voice === null ? 'noVoice' : '');
+    if (navigator.vibrate) navigator.vibrate([400, 200, 400]);
+    if (voice === null) { ring(); return; }
+    var u = new SpeechSynthesisUtterance(words(key, v));
+    u.lang = {en:'en-IN', ta:'ta-IN', te:'te-IN'}[lang]; if (voice) u.voice = voice;
+    speechSynthesis.cancel(); speechSynthesis.speak(u);
+  }
+  function allowSound(){ // phones allow sound only after a tap
+    var A = window.AudioContext || window.webkitAudioContext;
+    if (!bell && A) bell = new A();
+    if (bell && bell.state === 'suspended') bell.resume();
+  }
+  if ('speechSynthesis' in window) speechSynthesis.getVoices();
+
+  /* ---- keep the screen on: web pages get no location while the screen is off ---- */
+  function keepAwake(){
+    if (watchId === null || document.visibilityState !== 'visible' || (lock && !lock.released)) return;
+    if (!navigator.wakeLock) { note('screenNote', 'asleep'); return; }
+    navigator.wakeLock.request('screen').then(function(l){
+      if (watchId === null) { l.release(); return; }
+      lock = l; note('screenNote', 'awake');
+      l.addEventListener('release', function(){ if (watchId !== null) note('screenNote', 'asleep'); });
+    }, function(){ if (watchId !== null) note('screenNote', 'asleep'); });
+  }
+  document.addEventListener('visibilitychange', keepAwake);
+
+  /* ---- map: our own small base map works offline; OpenStreetMap pictures cover it when there is internet ---- */
+  var map = L.map('map', {dragging:!L.Browser.mobile, scrollWheelZoom:false}), me = null, circle = null;
+  map.createPane('base').style.zIndex = 150;
+  var paint = L.canvas({pane:'base', padding:.3});
+  var style = [{fill:true, fillColor:'#c9d9ac', fillOpacity:1, stroke:false}, {color:'#e8a35a', weight:4}, {color:'#efc98a', weight:3}, {color:'#cfc4b4', weight:2}, {color:'#ddd4c6', weight:1}, {fill:true, fillColor:'#a9d3de', fillOpacity:1, stroke:false}, {color:'#8a8580', weight:2, dashArray:'6 4'}];
+  [0, 5, 4, 3, 2, 1, 6].forEach(function(kind){
+    GV_BASE.forEach(function(r){
+      if (r[0] !== kind) return;
+      var p = []; for (var i = 1; i < r.length; i += 2) p.push([12.2 + r[i] / 1e5, 79 + r[i + 1] / 1e5]);
+      var o = Object.assign({renderer:paint, pane:'base', interactive:false}, style[kind]);
+      (o.fill ? L.polygon(p, o) : L.polyline(p, o)).addTo(map);
+    });
+  });
+  map.attributionControl.addAttribution('&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors');
+  L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {maxZoom:19}).addTo(map);
+  var pins = L8.map(function(s){
+    return L.marker([s.lat, s.lon], {icon:L.divIcon({className:'pin', html:String(s.n), iconSize:[32,32]})}).addTo(map)
+      .bindPopup(function(){ return '<b>' + s.n + '. ' + W[lang].L[s.n - 1] + '</b><br>' + W[lang].D[s.n - 1]; });
+  });
+  map.fitBounds(L8.map(function(s){ return [s.lat, s.lon]; }), {padding:[28,28]});
+
+  /* ---- location ---- */
+  function metres(a, b){
+    var r = Math.PI / 180, x = Math.sin((b[0]-a[0])*r/2), y = Math.sin((b[1]-a[1])*r/2);
+    return 12742000 * Math.asin(Math.sqrt(x*x + Math.cos(a[0]*r)*Math.cos(b[0]*r)*y*y));
+  }
+  function moved(pos){
+    var here = [pos.coords.latitude, pos.coords.longitude], acc = pos.coords.accuracy, radius = Number(el('radius').value), near = null;
+    if (!me) {
+      circle = L.circle(here, {radius:acc, color:'#0891b2', weight:1, fillOpacity:.08}).addTo(map);
+      me = L.circleMarker(here, {radius:9, color:'#fff', weight:3, fillColor:'#0369a1', fillOpacity:1}).addTo(map).bindPopup(function(){ return words('you'); });
+    } else { me.setLatLng(here); circle.setLatLng(here).setRadius(acc); }
+    L8.forEach(function(s){ if (s.alert && metres(here, [s.lat, s.lon]) <= radius) near = s; });
+    if (!near) { show('on', {a:Math.round(acc)}); return; }
+    show('near', {n:near.n});
+    if (lastAlert !== near.n || Date.now() - lastAlertAt > 5*60*1000) { lastAlert = near.n; lastAlertAt = Date.now(); speak('near', {n:near.n}); }
+  }
+  function stop(key){
+    if (watchId !== null) navigator.geolocation.clearWatch(watchId);
+    watchId = null; if (lock) lock.release(); lock = null;
+    note('screenNote', ''); el('start').hidden = false; el('stop').hidden = true; show(key);
+  }
+  el('start').addEventListener('click', function(){
+    if (!('geolocation' in navigator)) { show('noLoc'); return; }
+    el('start').hidden = true; el('stop').hidden = false; lastAlert = -1; show('ask');
+    allowSound(); speak('ready');
+    watchId = navigator.geolocation.watchPosition(moved, function(e){ if (e.code === 1) stop('denied'); else show('none'); }, {enableHighAccuracy:true, maximumAge:5000, timeout:20000});
+    keepAwake();
+  });
+  el('stop').addEventListener('click', function(){ if ('speechSynthesis' in window) speechSynthesis.cancel(); stop('stopped'); });
+  el('voice').addEventListener('click', function(){ allowSound(); speak('ready'); });
+
+  /* ---- language: same choice as the rest of the website ---- */
+  function setLang(l){
+    lang = W[l] ? l : 'en';
+    document.documentElement.lang = lang; document.title = words('title') + ' – ' + W.en.title;
+    document.querySelectorAll('[data-t]').forEach(function(n){ n.innerHTML = W[lang][n.getAttribute('data-t')]; });
+    document.querySelectorAll('[data-lang]').forEach(function(b){ b.setAttribute('aria-pressed', b.getAttribute('data-lang') === lang ? 'true' : 'false'); });
+    el('list').innerHTML = W[lang].L.map(function(n, i){ return '<li><b>' + n + '</b> – ' + W[lang].D[i] + '</li>'; }).join('');
+    pins.forEach(function(p, i){ var t = W[lang].L[i]; p.options.title = t; if (p.getElement()) p.getElement().title = t; });
+    map.closePopup(); show(last[0], last[1]);
+    note('voiceNote', ''); if (el('screenNote').dataset.key) note('screenNote', el('screenNote').dataset.key);
+    try { localStorage.setItem('lang', lang); } catch(e) {}
+  }
+  document.querySelectorAll('[data-lang]').forEach(function(b){ b.addEventListener('click', function(){ setLang(b.getAttribute('data-lang')); }); });
+  var first = (location.search.match(/[?&]lang=(en|ta|te)/) || [])[1];
+  if (!first) try { first = localStorage.getItem('lang'); } catch(e) {}
+  setLang(first || 'en');
+
+  /* ---- install ---- */
+  var ask = null;
+  if (window.matchMedia('(display-mode: standalone)').matches) el('install').hidden = true;
+  window.addEventListener('beforeinstallprompt', function(e){ e.preventDefault(); ask = e; el('installBtn').hidden = false; });
+  el('installBtn').addEventListener('click', function(){ if (ask) { ask.prompt(); ask = null; el('installBtn').hidden = true; } });
+  window.addEventListener('appinstalled', function(){ el('install').hidden = true; });
+  if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js');
+})();
+</script>
+</body>
+</html>
