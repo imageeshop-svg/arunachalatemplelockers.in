@@ -172,11 +172,13 @@
   .calHid{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
 
   /* Girivalam guide card */
-  .gvCard{display:grid;grid-template-columns:1fr 1fr;gap:22px;align-items:center;background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);padding:18px}
+  .gvCard{display:grid;grid-template-columns:1fr 1fr;gap:22px;align-items:start;background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);padding:18px}
   .gvCard img{display:block;width:100%;height:auto;border-radius:12px;border:1px solid var(--line)}
   .gvSay{padding:0 0 16px;margin:0 0 16px;border-bottom:1px solid var(--line)}
   .gvSay:last-child{padding:0;margin:0;border:0}
-  .gvSay p{margin:0 0 10px;font-size:15px}
+  .gvSay h3{margin:0 0 8px;font-size:18px;line-height:1.4;color:var(--maroon)}
+  .gvSay ol{margin:0 0 12px;padding-left:22px;font-size:15px}
+  .gvSay li{margin:0 0 4px}
   .gvSay .btn{width:100%}
   .gvSay .note{margin:8px 0 0;font-size:14px}
   @media (max-width:700px){ .gvCard{grid-template-columns:1fr;padding:14px} }
@@ -444,21 +446,36 @@
       <a href="girivalam/"><img src="girivalam/map-preview.jpg" width="1092" height="782" loading="lazy" alt="Map of the eight Ashta Lingams around Arunachala hill, numbered in walking order"></a>
       <div>
         <div class="gvSay" lang="ta">
-          <p><b>கிரிவலம் செல்கிறீர்களா?</b> இந்த வரைபடத்தையும் குரல் வழிகாட்டியையும் உங்கள் Android கைபேசியில் வைக்கவும். Chrome-இல் திறந்து, “நிறுவு” என்பதைத் தொடவும்.</p>
-          <p><b>📍 கைபேசியில் Location (இருப்பிடம்) ஆன் செய்யவும்.</b> பிறகு தொடங்கு என்பதை அழுத்தி, இருப்பிட அனுமதி கொடுக்கவும். திரையை ஒளிர்ந்தே வைக்கவும்.</p>
-          <a class="btn solid" href="girivalam/?lang=ta">கிரிவல வழிகாட்டியைத் திறக்க</a>
+          <h3>📲 கிரிவல வழிகாட்டியை இலவசமாகப் பதிவிறக்கவும்</h3>
+          <ol>
+            <li>கீழே உள்ள பொத்தானைத் தொட்டு, <b>Chrome</b>-இல் திறக்கவும்.</li>
+            <li><b>“கைபேசியில் நிறுவு”</b> (Install) என்பதைத் தொடவும்.</li>
+            <li>கைபேசியில் <b>📍 Location (இருப்பிடம்) ஆன்</b> செய்யவும்.</li>
+            <li><b>தொடங்கு</b> என்பதை அழுத்தி, இருப்பிட அனுமதி கொடுக்கவும். திரையை ஒளிர்ந்தே வைக்கவும்.</li>
+          </ol>
+          <a class="btn solid" href="girivalam/?lang=ta">⬇️ கைபேசியில் பதிவிறக்க</a>
           <p class="note">ஒவ்வொரு லிங்கத்திற்கும் சுமார் 150 மீட்டர் அருகில் வந்ததும் குரல் அறிவிப்பு வரும். சோதனைப் பதிப்பு: இடங்கள் நேரில் இன்னும் சரிபார்க்கப்படவில்லை.</p>
         </div>
         <div class="gvSay" lang="te">
-          <p><b>గిరివలం చేస్తున్నారా?</b> ఈ మ్యాప్‌ను, వాయిస్ గైడ్‌ను మీ Android ఫోన్‌లో పెట్టుకోండి. Chrome లో తెరిచి, “ఇన్‌స్టాల్” నొక్కండి.</p>
-          <p><b>📍 ఫోన్‌లో Location (లొకేషన్) ఆన్ చేయండి.</b> తర్వాత ప్రారంభించు నొక్కి, లొకేషన్ అనుమతి ఇవ్వండి. స్క్రీన్‌ను ఆన్‌లో ఉంచండి.</p>
-          <a class="btn solid" href="girivalam/?lang=te">గిరివలం గైడ్ తెరవండి</a>
+          <h3>📲 గిరివలం గైడ్‌ను ఉచితంగా డౌన్‌లోడ్ చేయండి</h3>
+          <ol>
+            <li>కింది బటన్ నొక్కి, <b>Chrome</b> లో తెరవండి.</li>
+            <li><b>“ఫోన్‌లో ఇన్‌స్టాల్ చేయండి”</b> (Install) నొక్కండి.</li>
+            <li>ఫోన్‌లో <b>📍 Location (లొకేషన్) ఆన్</b> చేయండి.</li>
+            <li><b>ప్రారంభించండి</b> నొక్కి, లొకేషన్ అనుమతి ఇవ్వండి. స్క్రీన్‌ను ఆన్‌లో ఉంచండి.</li>
+          </ol>
+          <a class="btn solid" href="girivalam/?lang=te">⬇️ ఫోన్‌లో డౌన్‌లోడ్ చేయండి</a>
           <p class="note">ప్రతి లింగానికి సుమారు 150 మీటర్ల దగ్గరకు రాగానే వాయిస్ అలర్ట్ వస్తుంది. పరీక్షా వెర్షన్: స్థలాలను ఇంకా అక్కడికి వెళ్లి సరిచూడలేదు.</p>
         </div>
         <div class="gvSay" lang="en">
-          <p><b>Walking Girivalam?</b> Put this map and voice guide on your Android phone. Open it in Chrome and tap Install.</p>
-          <p><b>📍 Turn on Location on your phone.</b> Then press Start and allow location. Keep the screen on.</p>
-          <a class="btn solid" href="girivalam/?lang=en">Open the Girivalam guide</a>
+          <h3>📲 Download the free Girivalam guide to your phone</h3>
+          <ol>
+            <li>Tap the button below and open it in <b>Chrome</b>.</li>
+            <li>Tap <b>“Install on this phone”</b>.</li>
+            <li><b>📍 Turn on Location</b> on your phone.</li>
+            <li>Press <b>Start</b> and allow location. Keep the screen on.</li>
+          </ol>
+          <a class="btn solid" href="girivalam/?lang=en">⬇️ Download to your phone</a>
           <p class="note">The voice alert comes when you are about 150 metres from each lingam. Test version: the places have not yet been checked on site.</p>
         </div>
       </div>

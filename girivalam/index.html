@@ -32,14 +32,17 @@
   .ctl{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin:0 0 12px}
   button.b,select{font:inherit;min-height:52px;padding:10px 16px;border-radius:12px;border:1px solid var(--muted);background:var(--surface);color:var(--ink);cursor:pointer}
   button.main{background:var(--maroon);border-color:var(--maroon);color:#fff;font-weight:700}
-  #installBtn{width:100%;margin:0 0 14px}
+  #installBtn{width:100%;margin:0 0 14px;font-size:19px;min-height:60px}
   #start,#stop{flex:1 1 100%;font-size:19px;min-height:60px}
   #status{background:#f4ead8;border-radius:12px;padding:12px 14px;font-weight:600}
   .small{font-size:15px;color:var(--muted)}
   #status + .small{margin:8px 0 0}
   #map{position:relative;isolation:isolate;height:min(60vh,520px);min-height:340px;margin:14px 0;border:1px solid var(--line);border-radius:14px;background:#f3efe6;overflow:hidden}
   .pin{line-height:28px;text-align:center;border-radius:50%;background:var(--maroon);color:#fff;font-weight:700;font-size:15px;border:2px solid #fff;box-shadow:0 1px 5px rgba(0,0,0,.45)}
-  .install{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:4px 16px 14px;margin-top:28px}
+  .install{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:4px 16px 6px;margin:0 0 16px}
+  .open{display:block;text-align:center;background:var(--maroon);color:#fff;font-weight:700;text-decoration:none;border-radius:12px;padding:16px;margin:0 0 14px}
+  #byHand{border-radius:10px}
+  #byHand.look{outline:3px solid var(--saffron);outline-offset:6px;background:#fff4dd}
   .install h2{margin-top:14px}
   ol,ul{padding-left:26px;margin:0 0 12px} li{margin:0 0 8px}
   footer{padding:20px 0 40px}
@@ -54,6 +57,15 @@
 </div></header>
 <main class="wrap">
   <p class="test" role="note" data-t="test"></p>
+  <section class="install" id="install">
+    <h2 data-t="insT"></h2>
+    <p data-t="insP"></p>
+    <div id="inApp" hidden><p data-t="inApp"></p><a class="open" id="openChrome" data-t="openChrome"></a></div>
+    <button type="button" class="b main" id="installBtn" data-t="insB"></button>
+    <div id="byHand"><p data-t="insN"></p><ol><li data-t="ins1"></li><li data-t="ins2"></li><li data-t="ins3"></li></ol>
+    <p class="small" data-t="insIos"></p></div>
+  </section>
+
   <ol class="how"><li data-t="how1"></li><li data-t="how2"></li><li data-t="how3"></li></ol>
   <div class="ctl">
     <button type="button" class="b main" id="start" data-t="start"></button>
@@ -69,14 +81,6 @@
   <h2 data-t="order"></h2>
   <p data-t="lead"></p>
   <ol id="list"></ol>
-
-  <section class="install" id="install">
-    <h2 data-t="insT"></h2>
-    <p data-t="insP"></p>
-    <button type="button" class="b main" id="installBtn" data-t="insB" hidden></button>
-    <ol><li data-t="ins1"></li><li data-t="ins2"></li><li data-t="ins3"></li></ol>
-    <p class="small" data-t="insIos"></p>
-  </section>
 
   <h2 data-t="tipT"></h2>
   <ul><li data-t="tip1"></li><li data-t="tip2"></li><li data-t="tip3"></li><li data-t="tip4"></li></ul>
@@ -110,8 +114,7 @@
       noLoc:"This browser does not provide location.", ready:"The voice guide is ready. Please walk safely.",
       noVoice:"This phone has no English voice. You will hear a bell and feel a vibration instead, and the message shows here.",
       awake:"The screen will stay on while the guide is running.", asleep:"This phone may switch its screen off. Alerts stop when the screen is off, so set a longer screen time in phone settings.", you:"You are here",
-      insT:"Put this guide on your phone", insP:"It opens like an app and works even when the network is weak. No Play Store and no APK file needed.", insB:"Install the guide",
-      ins1:"Open this page in Chrome on your Android phone.", ins2:"Tap the ⋮ menu at the top right, then “Add to Home screen” or “Install app”.", ins3:"Tap Install. Open “Girivalam” from your home screen.",
+      insT:"📲 Download this guide to your phone", insP:"Free. It opens like an app and works even when the network is weak. No Play Store needed.", insB:"⬇️ Install on this phone", insN:"<b>If no install box opens:</b>", ins1:"In Chrome, tap the <b>⋮</b> menu at the top right.", ins2:"Tap <b>“Add to Home screen”</b> or <b>“Install app”</b>.", ins3:"Tap <b>Install</b>. Then open “Girivalam” from your home screen.", inApp:"You opened this page inside another app. It can be installed only from Chrome. Tap the button, or use the ⋮ menu and “Open in Chrome”.", openChrome:"Open in Chrome",
       insIos:"iPhone: open in Safari, tap Share, then “Add to Home Screen”.",
       tipT:"Before you start walking", tip1:"Open the guide once at home or in your room, while the network is good.", tip2:"Charge your phone fully and carry a power bank. GPS and a lit screen use a lot of battery.", tip3:"Keep this page open and the screen on. Alerts stop if you lock the phone or open another app.", tip4:"Raise the media volume. Your location is used only on your phone and is not sent to us.",
       home:"Arunachala Digital Luggage Lockers – home page",
@@ -127,8 +130,7 @@
       noLoc:"இந்த உலாவியில் இருப்பிட வசதி இல்லை.", ready:"குரல் வழிகாட்டி தயார். பாதுகாப்பாக நடக்கவும்.",
       noVoice:"இந்தக் கைபேசியில் தமிழ்க் குரல் இல்லை. அதற்குப் பதிலாக மணி ஒலியும் அதிர்வும் வரும்; செய்தி இங்கே தெரியும்.",
       awake:"வழிகாட்டி இயங்கும்போது திரை அணையாமல் இருக்கும்.", asleep:"இந்தக் கைபேசியின் திரை அணையலாம். திரை அணைந்தால் அறிவிப்புகள் வராது. கைபேசி அமைப்புகளில் திரை நேரத்தை அதிகமாக்கவும்.", you:"நீங்கள் இங்கே இருக்கிறீர்கள்",
-      insT:"இந்த வழிகாட்டியை உங்கள் கைபேசியில் வைக்கவும்", insP:"இது ஒரு செயலி போலத் திறக்கும்; நெட்வொர்க் குறைவாக இருந்தாலும் வேலை செய்யும். Play Store அல்லது APK கோப்பு தேவையில்லை.", insB:"வழிகாட்டியை நிறுவு",
-      ins1:"உங்கள் Android கைபேசியில் இந்தப் பக்கத்தை Chrome-இல் திறக்கவும்.", ins2:"மேலே வலப்பக்கம் உள்ள ⋮ மெனுவைத் தொட்டு, “Add to Home screen” அல்லது “Install app” என்பதைத் தொடவும்.", ins3:"Install என்பதைத் தொடவும். பிறகு முகப்புத் திரையில் “Girivalam” என்பதைத் திறக்கவும்.",
+      insT:"📲 இந்த வழிகாட்டியை உங்கள் கைபேசியில் பதிவிறக்கவும்", insP:"இலவசம். ஒரு செயலி போலத் திறக்கும்; நெட்வொர்க் குறைவாக இருந்தாலும் வேலை செய்யும். Play Store தேவையில்லை.", insB:"⬇️ கைபேசியில் நிறுவு", insN:"<b>நிறுவும் பெட்டி திறக்கவில்லை என்றால்:</b>", ins1:"Chrome-இல் மேலே வலப்பக்கம் உள்ள <b>⋮</b> மெனுவைத் தொடவும்.", ins2:"<b>“Add to Home screen”</b> அல்லது <b>“Install app”</b> என்பதைத் தொடவும்.", ins3:"<b>Install</b> என்பதைத் தொடவும். பிறகு முகப்புத் திரையில் “Girivalam” என்பதைத் திறக்கவும்.", inApp:"இந்தப் பக்கம் வேறொரு செயலிக்குள் திறந்துள்ளது. Chrome-இல் இருந்து மட்டுமே நிறுவ முடியும். கீழே உள்ள பொத்தானைத் தொடவும்; அல்லது ⋮ மெனுவில் “Open in Chrome” என்பதைத் தொடவும்.", openChrome:"Chrome-இல் திறக்க",
       insIos:"iPhone: Safari-இல் திறந்து, Share, பிறகு “Add to Home Screen” என்பதைத் தொடவும்.",
       tipT:"நடக்கத் தொடங்கும் முன்", tip1:"நெட்வொர்க் நன்றாக இருக்கும்போது, வீட்டிலோ அறையிலோ வழிகாட்டியை ஒருமுறை திறக்கவும்.", tip2:"கைபேசியை முழுமையாக சார்ஜ் செய்து, பவர் பேங்க் எடுத்துச் செல்லவும். GPS மற்றும் ஒளிரும் திரை அதிக பேட்டரியைப் பயன்படுத்தும்.", tip3:"இந்தப் பக்கத்தைத் திறந்தும் திரையை ஒளிர்ந்தும் வைக்கவும். கைபேசியைப் பூட்டினாலோ வேறு செயலியைத் திறந்தாலோ அறிவிப்புகள் நிற்கும்.", tip4:"மீடியா ஒலியளவைக் கூட்டவும். உங்கள் இருப்பிடம் உங்கள் கைபேசியில் மட்டுமே பயன்படுத்தப்படும்; எங்களுக்கு அனுப்பப்படாது.",
       home:"அருணாசல டிஜிட்டல் லக்கேஜ் லாக்கர்ஸ் – முகப்புப் பக்கம்",
@@ -144,8 +146,7 @@
       noLoc:"ఈ బ్రౌజర్‌లో లొకేషన్ సౌకర్యం లేదు.", ready:"వాయిస్ గైడ్ సిద్ధంగా ఉంది. జాగ్రత్తగా నడవండి.",
       noVoice:"ఈ ఫోన్‌లో తెలుగు వాయిస్ లేదు. దానికి బదులు గంట శబ్దం, వైబ్రేషన్ వస్తాయి; సందేశం ఇక్కడ కనిపిస్తుంది.",
       awake:"గైడ్ పనిచేస్తున్నంత సేపు స్క్రీన్ ఆన్‌లో ఉంటుంది.", asleep:"ఈ ఫోన్ స్క్రీన్ ఆఫ్ కావచ్చు. స్క్రీన్ ఆఫ్ అయితే అలర్ట్‌లు రావు. ఫోన్ సెట్టింగ్‌లలో స్క్రీన్ సమయాన్ని పెంచండి.", you:"మీరు ఇక్కడ ఉన్నారు",
-      insT:"ఈ గైడ్‌ను మీ ఫోన్‌లో పెట్టుకోండి", insP:"ఇది యాప్‌లా తెరుచుకుంటుంది; నెట్‌వర్క్ బలహీనంగా ఉన్నా పనిచేస్తుంది. Play Store లేదా APK ఫైల్ అవసరం లేదు.", insB:"గైడ్‌ను ఇన్‌స్టాల్ చేయండి",
-      ins1:"మీ Android ఫోన్‌లో ఈ పేజీని Chrome లో తెరవండి.", ins2:"పైన కుడి వైపు ఉన్న ⋮ మెనూ నొక్కి, “Add to Home screen” లేదా “Install app” నొక్కండి.", ins3:"Install నొక్కండి. తర్వాత హోమ్ స్క్రీన్‌లో “Girivalam” తెరవండి.",
+      insT:"📲 ఈ గైడ్‌ను మీ ఫోన్‌లో డౌన్‌లోడ్ చేయండి", insP:"ఉచితం. యాప్‌లా తెరుచుకుంటుంది; నెట్‌వర్క్ బలహీనంగా ఉన్నా పనిచేస్తుంది. Play Store అవసరం లేదు.", insB:"⬇️ ఫోన్‌లో ఇన్‌స్టాల్ చేయండి", insN:"<b>ఇన్‌స్టాల్ బాక్స్ తెరుచుకోకపోతే:</b>", ins1:"Chrome లో పైన కుడి వైపు ఉన్న <b>⋮</b> మెనూ నొక్కండి.", ins2:"<b>“Add to Home screen”</b> లేదా <b>“Install app”</b> నొక్కండి.", ins3:"<b>Install</b> నొక్కండి. తర్వాత హోమ్ స్క్రీన్‌లో “Girivalam” తెరవండి.", inApp:"ఈ పేజీ వేరే యాప్ లోపల తెరుచుకుంది. Chrome నుండి మాత్రమే ఇన్‌స్టాల్ చేయవచ్చు. కింది బటన్ నొక్కండి; లేదా ⋮ మెనూలో “Open in Chrome” నొక్కండి.", openChrome:"Chrome లో తెరవండి",
       insIos:"iPhone: Safari లో తెరిచి, Share నొక్కి, “Add to Home Screen” ఎంచుకోండి.",
       tipT:"నడక ప్రారంభించే ముందు", tip1:"నెట్‌వర్క్ బాగున్నప్పుడు, ఇంట్లో లేదా గదిలో గైడ్‌ను ఒకసారి తెరవండి.", tip2:"ఫోన్‌ను పూర్తిగా ఛార్జ్ చేసి, పవర్ బ్యాంక్ తీసుకెళ్లండి. GPS, వెలిగే స్క్రీన్ ఎక్కువ బ్యాటరీ వాడతాయి.", tip3:"ఈ పేజీని తెరిచి, స్క్రీన్‌ను ఆన్‌లో ఉంచండి. ఫోన్ లాక్ చేసినా, వేరే యాప్ తెరిచినా అలర్ట్‌లు ఆగిపోతాయి.", tip4:"మీడియా వాల్యూమ్ పెంచండి. మీ లొకేషన్ మీ ఫోన్‌లో మాత్రమే వాడబడుతుంది; మాకు పంపబడదు.",
       home:"అరుణాచల డిజిటల్ లగేజ్ లాకర్స్ – హోమ్ పేజీ",
@@ -276,8 +277,17 @@
   /* ---- install ---- */
   var ask = null;
   if (window.matchMedia('(display-mode: standalone)').matches) el('install').hidden = true;
-  window.addEventListener('beforeinstallprompt', function(e){ e.preventDefault(); ask = e; el('installBtn').hidden = false; });
-  el('installBtn').addEventListener('click', function(){ if (ask) { ask.prompt(); ask = null; el('installBtn').hidden = true; } });
+  window.addEventListener('beforeinstallprompt', function(e){ e.preventDefault(); ask = e; });
+  el('installBtn').addEventListener('click', function(){
+    if (ask) { ask.prompt(); ask = null; return; }
+    el('byHand').className = 'look'; // Chrome has not offered its install box: point to the steps
+    el('byHand').scrollIntoView({block:'center'});
+  });
+  if (/Android.*(; wv\)|FBAN|FBAV|Instagram)/.test(navigator.userAgent)) { // opened inside another app
+    el('inApp').hidden = false; el('installBtn').hidden = true; el('byHand').hidden = true;
+    var openIt = function(){ el('openChrome').href = 'intent://' + location.host + '/girivalam/?lang=' + lang + '#Intent;scheme=https;package=com.android.chrome;end'; };
+    openIt(); el('openChrome').addEventListener('click', openIt);
+  }
   window.addEventListener('appinstalled', function(){ el('install').hidden = true; });
   if ('serviceWorker' in navigator) {
     // When a newer version has been saved, show it at once, but never in the middle of a walk.
