@@ -223,6 +223,31 @@
     .cta .btn{flex:1 1 100%}
     .hero h1{font-size:clamp(26px,8vw,34px)}
   }
+
+  /* 02-01-2027: review changes - live availability, price calculator, fold-away sections, bigger touch targets */
+  nav.links a[href="book.html"]{background:var(--maroon);color:#fff;border-color:var(--maroon)}
+  .live{display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:space-between;background:var(--surface);border:2px solid var(--maroon);border-radius:var(--radius);padding:16px 18px;margin-top:18px}
+  .live p{margin:0;font-size:20px;font-weight:700;color:var(--maroon)}
+  .live .dot{display:inline-block;width:12px;height:12px;border-radius:50%;background:#1f8a3b;margin-right:8px}
+  .calc{margin-top:14px;padding-bottom:18px}
+  .calcRow{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:10px 0;border-bottom:1px solid var(--line);font-size:17px}
+  .step{display:flex;align-items:center;gap:6px}
+  .step button{width:48px;height:48px;border-radius:12px;border:1.5px solid var(--maroon);background:var(--surface);color:var(--maroon);font:inherit;font-size:24px;font-weight:700;cursor:pointer}
+  .step button:disabled{opacity:.35;cursor:default}
+  .step output{min-width:34px;text-align:center;font-size:20px;font-weight:700}
+  .calcTotal{display:flex;justify-content:space-between;align-items:center;margin:14px 0;font-size:20px;font-weight:700}
+  .calcTotal output{font-size:34px;color:var(--maroon)}
+  .calc .btn{width:100%}
+  .fold > summary{display:flex;align-items:center;justify-content:space-between;gap:12px;cursor:pointer;list-style:none;background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);padding:12px 16px;min-height:56px}
+  .fold > summary::-webkit-details-marker{display:none}
+  .fold > summary h2{margin:0;font-size:20px}
+  .fold > summary::after{content:"+";font-size:28px;font-weight:700;color:var(--maroon);flex:none}
+  .fold[open] > summary::after{content:"–"}
+  .fold[open] > summary{margin-bottom:14px}
+  .js .reveal{opacity:0;transform:translateY(16px);transition:opacity .5s ease,transform .5s ease}
+  .js .reveal.in{opacity:1;transform:none}
+  @media (prefers-reduced-motion:reduce){ .js .reveal{opacity:1;transform:none;transition:none} }
+  @media (max-width:700px){ body{font-size:17px} nav.links a{min-height:44px;display:inline-flex;align-items:center} .btn{min-height:52px} .cta .btn{width:100%} }
 </style>
 </head>
 <body>
@@ -289,6 +314,66 @@
     <div><b data-i18n="f4T">📲 Pay by UPI</b><span data-i18n="f4">Google Pay · PhonePe · Paytm</span></div>
   </div>
 
+  <div class="live" id="live">
+    <p><span id="liveOn" hidden><span class="dot" aria-hidden="true"></span><span id="liveN"></span> <span data-i18n="liveFree">lockers free now</span></span><span id="liveOff" data-i18n="liveSee">See which lockers are free right now.</span></p>
+    <a class="btn solid" href="book.html">🔒 <span data-i18n="bookCta">Book a locker</span></a>
+  </div>
+
+  <section id="prices">
+    <h2 data-i18n="chargesTitle">Prices &amp; locker sizes</h2>
+    <p class="lead" data-i18n="pricesLead">You pay per item, not per locker.</p>
+    <div class="two">
+      <div class="card">
+        <h3 data-i18n="priceCardT">Charges</h3>
+        <table>
+          <tr><th scope="row" data-i18n="medium">Medium bag</th><td class="price">₹50</td></tr>
+          <tr><th scope="row" data-i18n="helmet">Helmet</th><td class="price">₹50</td></tr>
+          <tr><th scope="row" data-i18n="jumbo">Jumbo suitcase</th><td class="price">₹100</td></tr>
+        </table>
+        <p class="note" data-i18n="perItem">Per item, for up to 10 hours from check-in.</p>
+        <p class="note" data-i18n="extra">After 10 hours: ₹10 for each extra hour (part of an hour is counted as a full hour), paid at checkout.</p>
+        <p class="note" data-i18n="maxItems">Up to 6 items in one booking.</p>
+      </div>
+      <div class="card">
+        <h3 data-i18n="sizesT">Locker sizes</h3>
+        <table>
+          <tr><th scope="row" data-i18n="sizeXL">Extra large (XL)</th><td class="count" data-i18n="cnt2">2 lockers</td></tr>
+          <tr><th scope="row" data-i18n="sizeL">Large (L)</th><td class="count" data-i18n="cnt5">5 lockers</td></tr>
+          <tr><th scope="row" data-i18n="sizeM">Medium (M)</th><td class="count" data-i18n="cnt16">16 lockers</td></tr>
+        </table>
+        <p class="note" data-i18n="jumboRule">A jumbo suitcase needs a Large or Extra large locker.</p>
+        <div class="pay">
+          <span class="chip" data-i18n="payUpi">Pay by UPI</span>
+          <span class="chip">Google Pay</span><span class="chip">PhonePe</span><span class="chip">Paytm</span>
+        </div>
+      </div>
+    </div>
+    <div class="card calc" id="calc">
+      <h3>🧮 <span data-i18n="calcT">Price calculator</span></h3>
+        <div class="calcRow"><span>🎒 <span data-i18n="medium">Medium bag</span></span>
+          <span class="step" data-k="bag"><button type="button" data-d="-1" aria-label="Medium bag −">−</button><output aria-live="polite"></output><button type="button" data-d="1" aria-label="Medium bag +">+</button></span></div>
+        <div class="calcRow"><span>🪖 <span data-i18n="helmet">Helmet</span></span>
+          <span class="step" data-k="helmet"><button type="button" data-d="-1" aria-label="Helmet −">−</button><output aria-live="polite"></output><button type="button" data-d="1" aria-label="Helmet +">+</button></span></div>
+        <div class="calcRow"><span>🧳 <span data-i18n="jumbo">Jumbo suitcase</span></span>
+          <span class="step" data-k="jumbo"><button type="button" data-d="-1" aria-label="Jumbo suitcase −">−</button><output aria-live="polite"></output><button type="button" data-d="1" aria-label="Jumbo suitcase +">+</button></span></div>
+        <div class="calcRow"><span>🕒 <span data-i18n="calcHours">Hours</span></span>
+          <span class="step" data-k="hours"><button type="button" data-d="-1" aria-label="Hours −">−</button><output aria-live="polite"></output><button type="button" data-d="1" aria-label="Hours +">+</button></span></div>
+      <div class="calcTotal"><span data-i18n="calcTotal">Total</span><output id="calcSum" aria-live="polite">₹50</output></div>
+      <a class="btn big" href="book.html">🔒 <span data-i18n="bookCta">Book a locker</span></a>
+    </div>
+  </section>
+
+  <section id="how">
+    <h2 data-i18n="howTitle">How it works</h2>
+    <p class="lead" data-i18n="howLead">Book online, on the app or at the shop – registration optional.</p>
+    <ol class="steps">
+      <li><span class="n" aria-hidden="true">1</span><h3 data-i18n="s1T">Choose a free locker</h3><p data-i18n="s1">On this website or our Android app, tap a white (free) locker and enter your name, mobile number and items. Or just walk in to the shop.</p></li>
+      <li><span class="n" aria-hidden="true">2</span><h3 data-i18n="s2T">Pay by UPI</h3><p data-i18n="s2">Pay by UPI – Google Pay, PhonePe or Paytm. Your locker is held for you after payment.</p></li>
+      <li><span class="n" aria-hidden="true">3</span><h3 data-i18n="s3T">Check in at the shop</h3><p data-i18n="s3">Come to 52 A Car Street. Staff note the last 4 digits of your Aadhaar and open your locker. Your 10 hours start now and you get a WhatsApp receipt.</p></li>
+      <li><span class="n" aria-hidden="true">4</span><h3 data-i18n="s4T">Collect your luggage</h3><p data-i18n="s4">Come back to the counter to collect. Pay any extra hours there. You get a WhatsApp check-out receipt.</p></li>
+    </ol>
+  </section>
+
   <section id="why">
     <h2 data-i18n="whyTitle">Travel light in Tiruvannamalai</h2>
     <p class="lead" data-i18n="whyLead">Why carry heavy bags everywhere? Leave them in a secure locker near the temple and enjoy your visit in comfort.</p>
@@ -318,7 +403,7 @@
 
   <!-- 25-12-2026: Pournami month calendar Dec 2026 - Dec 2027 (owner's request; replaces the start/end time table). To change a date, swap the whole td cell (class="pm" and the hidden calKey word). Words change with the site language: see calTitle, calKey, calM1-12, calD0-6 in the script below. Where Pournami runs over two days, both the start day and the end day are marked. -->
   <section id="pournami">
-    <h2 data-i18n="calTitle">Temple Darshan Calendar · Pournami (Full Moon) 2026-2027</h2>
+    <details class="fold"><summary><h2 data-i18n="calTitle">Temple Darshan Calendar · Pournami (Full Moon) 2026-2027</h2></summary>
     <p class="calKey"><span class="calDot" aria-hidden="true"></span><span data-i18n="calKey">Pournami (full moon)</span></p>
     <div class="calGrid">
       <table class="cal">
@@ -468,11 +553,12 @@
         </tbody>
       </table>
     </div>
+    </details>
   </section>
 
   <!-- 26-12-2026: Girivalam guide (owner's request). The guide itself is the page girivalam/index.html. The notice always shows Tamil, Telugu and English together, so it does not follow the language buttons. -->
   <section id="girivalam">
-    <h2 data-i18n="gvTitle">Girivalam guide to the Ashta Lingams</h2>
+    <details class="fold"><summary><h2 data-i18n="gvTitle">Girivalam guide to the Ashta Lingams</h2></summary>
     <p class="lead" data-i18n="gvLead">See the eight lingams on the 14 km path, in walking order. Voice in Tamil, Telugu and English.</p>
     <div class="gvCard">
       <a href="girivalam/"><img src="girivalam/map-preview.jpg" width="1092" height="782" loading="lazy" alt="Map of the eight Ashta Lingams around Arunachala hill, numbered in walking order"></a>
@@ -512,52 +598,11 @@
         </div>
       </div>
     </div>
-  </section>
-
-  <section id="how">
-    <h2 data-i18n="howTitle">How it works</h2>
-    <p class="lead" data-i18n="howLead">Book online, on the app or at the shop – registration optional.</p>
-    <ol class="steps">
-      <li><span class="n" aria-hidden="true">1</span><h3 data-i18n="s1T">Choose a free locker</h3><p data-i18n="s1">On this website or our Android app, tap a white (free) locker and enter your name, mobile number and items. Or just walk in to the shop.</p></li>
-      <li><span class="n" aria-hidden="true">2</span><h3 data-i18n="s2T">Pay by UPI</h3><p data-i18n="s2">Pay by UPI – Google Pay, PhonePe or Paytm. Your locker is held for you after payment.</p></li>
-      <li><span class="n" aria-hidden="true">3</span><h3 data-i18n="s3T">Check in at the shop</h3><p data-i18n="s3">Come to 52 A Car Street. Staff note the last 4 digits of your Aadhaar and open your locker. Your 10 hours start now and you get a WhatsApp receipt.</p></li>
-      <li><span class="n" aria-hidden="true">4</span><h3 data-i18n="s4T">Collect your luggage</h3><p data-i18n="s4">Come back to the counter to collect. Pay any extra hours there. You get a WhatsApp check-out receipt.</p></li>
-    </ol>
-  </section>
-
-  <section id="prices">
-    <h2 data-i18n="chargesTitle">Prices &amp; locker sizes</h2>
-    <p class="lead" data-i18n="pricesLead">You pay per item, not per locker.</p>
-    <div class="two">
-      <div class="card">
-        <h3 data-i18n="priceCardT">Charges</h3>
-        <table>
-          <tr><th scope="row" data-i18n="medium">Medium bag</th><td class="price">₹50</td></tr>
-          <tr><th scope="row" data-i18n="helmet">Helmet</th><td class="price">₹50</td></tr>
-          <tr><th scope="row" data-i18n="jumbo">Jumbo suitcase</th><td class="price">₹100</td></tr>
-        </table>
-        <p class="note" data-i18n="perItem">Per item, for up to 10 hours from check-in.</p>
-        <p class="note" data-i18n="extra">After 10 hours: ₹10 for each extra hour (part of an hour is counted as a full hour), paid at checkout.</p>
-        <p class="note" data-i18n="maxItems">Up to 6 items in one booking.</p>
-      </div>
-      <div class="card">
-        <h3 data-i18n="sizesT">Locker sizes</h3>
-        <table>
-          <tr><th scope="row" data-i18n="sizeXL">Extra large (XL)</th><td class="count" data-i18n="cnt2">2 lockers</td></tr>
-          <tr><th scope="row" data-i18n="sizeL">Large (L)</th><td class="count" data-i18n="cnt5">5 lockers</td></tr>
-          <tr><th scope="row" data-i18n="sizeM">Medium (M)</th><td class="count" data-i18n="cnt16">16 lockers</td></tr>
-        </table>
-        <p class="note" data-i18n="jumboRule">A jumbo suitcase needs a Large or Extra large locker.</p>
-        <div class="pay">
-          <span class="chip" data-i18n="payUpi">Pay by UPI</span>
-          <span class="chip">Google Pay</span><span class="chip">PhonePe</span><span class="chip">Paytm</span>
-        </div>
-      </div>
-    </div>
+    </details>
   </section>
 
   <section id="app">
-    <h2 data-i18n="waysTitle">Book your way – website, app or shop</h2>
+    <details class="fold"><summary><h2 data-i18n="waysTitle">Book your way – website, app or shop</h2></summary>
     <div class="ways">
       <div><h3 data-i18n="way1T">🌐 Website</h3><p data-i18n="way1">See free lockers, book and pay by UPI.</p></div>
       <div><h3 data-i18n="way2T">📱 Android app</h3><p data-i18n="way2">Book and pay on your phone, and see your booking.</p></div>
@@ -581,10 +626,11 @@
       </ol>
       <p class="small" data-i18n="appIos">iPhone app is not available yet — iPhone users can book on this website.</p>
     </div>
+    </details>
   </section>
 
   <section id="rules">
-    <h2 data-i18n="termsTitle">Locker rules</h2>
+    <details class="fold"><summary><h2 data-i18n="termsTitle">Locker rules</h2></summary>
     <div class="policy" id="terms">
       <ul>
         <li data-i18n="term1">Lockers are for short-term storage of personal luggage, helmets and mobile phones.</li>
@@ -594,6 +640,7 @@
         <li data-i18n="term5">Staff note the last 4 digits of your Aadhaar at check-in. Registered regular visitors: staff also check your saved photo at check-in and check-out.</li>
       </ul>
     </div>
+    </details>
   </section>
 
   <section id="faq" class="faq">
@@ -615,7 +662,7 @@
   </section>
 
   <section id="policies">
-    <h2 data-i18n="policiesTitle">Policies</h2>
+    <details class="fold"><summary><h2 data-i18n="policiesTitle">Policies</h2></summary>
     <div class="policy" id="refund">
       <h3 data-i18n="refundTitle">Refund policy</h3>
       <ul>
@@ -627,6 +674,7 @@
       <h3 data-i18n="privacyTitle">Privacy policy</h3>
       <p data-i18n="privacy">For every booking, we keep your name, mobile number and the last 4 digits of your Aadhaar number. For regular visitors, we also keep a passport-size photo. We never share these details with anyone, except your mobile number for payment validation by our payment aggregator, WhatsApp receipts and SMS verification codes, or where the law requires.</p>
     </div>
+    </details>
   </section>
 
   <section id="contact">
@@ -683,6 +731,7 @@
 <nav class="mobilebar" aria-label="Quick actions">
   <a class="main" href="book.html"><span class="ic" aria-hidden="true">🔒</span><span data-i18n="bookCta">Book a locker</span></a>
   <a href="tel:+919487229128"><span class="ic" aria-hidden="true">📞</span><span data-i18n="call">Call</span></a>
+  <a href="https://wa.me/919487229128" target="_blank" rel="noopener"><span class="ic" aria-hidden="true">💬</span><span>WhatsApp</span></a>
   <a href="https://www.google.com/maps/dir/?api=1&amp;destination=12.230218,79.0706879" target="_blank" rel="noopener"><span class="ic" aria-hidden="true">📍</span><span data-i18n="directions">Get directions</span></a>
 </nav>
 
@@ -776,7 +825,7 @@
       refund2:"பணம் கழிக்கப்பட்டு லாக்கர் வழங்கப்படவில்லை என்றால், 5–7 வேலை நாட்களுக்குள் முழுத் தொகையும் திருப்பித் தரப்படும்.",
       privacyTitle:"தனியுரிமைக் கொள்கை",
       privacy:"ஒவ்வொரு முன்பதிவுக்கும், உங்கள் பெயர், மொபைல் எண் மற்றும் ஆதார் எண்ணின் கடைசி 4 இலக்கங்களை வைத்திருக்கிறோம். தொடர்ந்து வருகை தருபவர்களுக்கு, பாஸ்போர்ட் அளவு புகைப்படத்தையும் வைத்திருக்கிறோம். பேமெண்ட் அக்ரிகேட்டரின் கட்டணச் சரிபார்ப்பு, WhatsApp ரசீதுகள் மற்றும் SMS சரிபார்ப்புக் குறியீடுகளுக்காக உங்கள் மொபைல் எண்ணைப் பகிர்வதைத் தவிர, அல்லது சட்டப்படி தேவைப்படும்போது தவிர, இந்த விவரங்களை யாருடனும் பகிர மாட்டோம்.",
-      contactTitle:"தொடர்புக்கு", quickHelp:"உடனடி பதில் வேண்டுமா? எங்களை அழையுங்கள் அல்லது WhatsApp செய்யுங்கள்.", quickFor:"முன்பதிவு, செக்-இன், செக்-அவுட் மற்றும் கட்டணம்",
+      contactTitle:"தொடர்புக்கு", calcT:"விலை கணக்கீடு", calcHours:"மணி நேரம்", calcTotal:"மொத்தம்", liveFree:"லாக்கர்கள் இப்போது காலியாக உள்ளன", liveSee:"இப்போது எந்த லாக்கர்கள் காலியாக உள்ளன என்று பாருங்கள்.", quickHelp:"உடனடி பதில் வேண்டுமா? எங்களை அழையுங்கள் அல்லது WhatsApp செய்யுங்கள்.", quickFor:"முன்பதிவு, செக்-இன், செக்-அவுட் மற்றும் கட்டணம்",
       mapTitle:"வரைபடத்தில் எங்களைக் கண்டறியுங்கள்", svBtn:"ஸ்ட்ரீட் வியூ", openMaps:"கூகுள் மேப்ஸில் திறக்க", svTitle:"ஸ்ட்ரீட் வியூ – எங்கள் கடையைச் சுற்றிப் பாருங்கள்", svTap:"ஸ்ட்ரீட் வியூவில் சுற்றிப் பார்க்கத் தொடவும்", svNote:"ஸ்ட்ரீட் வியூ: கூகுள், டிசம்பர் 2022. இன்று கடையின் தோற்றம் மாறியிருக்கலாம்.", svFallback:"திறக்கவில்லையா? கூகுள் மேப்ஸில் திறக்கவும்",
       addressLbl:"முகவரி", phoneLbl:"தொலைபேசி", emailLbl:"மின்னஞ்சல்", hoursLbl:"நேரம்",
       hoursVal:"தினமும், காலை 7 – இரவு 9", ownerLbl:"உரிமையாளர்",
@@ -855,7 +904,7 @@
       refund2:"డబ్బు కట్ అయి లాకర్ ఇవ్వకపోతే, 5–7 పని దినాల్లో పూర్తి మొత్తం తిరిగి చెల్లించబడుతుంది.",
       privacyTitle:"గోప్యతా విధానం",
       privacy:"ప్రతి బుకింగ్‌కు, మీ పేరు, మొబైల్ నంబర్ మరియు ఆధార్ నంబర్ చివరి 4 అంకెలను ఉంచుతాము. తరచూ వచ్చే సందర్శకుల కోసం, పాస్‌పోర్ట్ సైజు ఫోటోను కూడా ఉంచుతాము. పేమెంట్ అగ్రిగేటర్ చెల్లింపు ధృవీకరణ, WhatsApp రసీదులు మరియు SMS ధృవీకరణ కోడ్‌ల కోసం మీ మొబైల్ నంబర్‌ను పంచుకోవడం తప్ప, లేదా చట్టం కోరినప్పుడు తప్ప, ఈ వివరాలను ఎవరితోనూ పంచుకోము.",
-      contactTitle:"సంప్రదించండి", quickHelp:"త్వరగా సమాధానం కావాలా? మాకు కాల్ లేదా WhatsApp చేయండి.", quickFor:"బుకింగ్, చెక్-ఇన్, చెక్-అవుట్ మరియు చెల్లింపులు",
+      contactTitle:"సంప్రదించండి", calcT:"ధర లెక్కింపు", calcHours:"గంటలు", calcTotal:"మొత్తం", liveFree:"లాకర్లు ఇప్పుడు ఖాళీగా ఉన్నాయి", liveSee:"ఇప్పుడు ఏ లాకర్లు ఖాళీగా ఉన్నాయో చూడండి.", quickHelp:"త్వరగా సమాధానం కావాలా? మాకు కాల్ లేదా WhatsApp చేయండి.", quickFor:"బుకింగ్, చెక్-ఇన్, చెక్-అవుట్ మరియు చెల్లింపులు",
       mapTitle:"మ్యాప్‌లో మమ్మల్ని కనుగొనండి", svBtn:"స్ట్రీట్ వ్యూ", openMaps:"గూగుల్ మ్యాప్స్‌లో తెరవండి", svTitle:"స్ట్రీట్ వ్యూ – మా షాపు చుట్టూ చూడండి", svTap:"స్ట్రీట్ వ్యూలో చుట్టూ చూడటానికి తాకండి", svNote:"స్ట్రీట్ వ్యూ: గూగుల్, డిసెంబర్ 2022. ఈరోజు షాపు రూపం వేరుగా ఉండవచ్చు.", svFallback:"తెరుచుకోవడం లేదా? గూగుల్ మ్యాప్స్‌లో తెరవండి",
       addressLbl:"చిరునామా", phoneLbl:"ఫోన్", emailLbl:"ఇమెయిల్", hoursLbl:"సమయం",
       hoursVal:"ప్రతిరోజూ, ఉదయం 7 – రాత్రి 9", ownerLbl:"యజమాని",
@@ -917,6 +966,57 @@ upd();})();
     box.scrollIntoView({behavior:"smooth", block:"center"});
   }
   document.querySelectorAll(".svOpen").forEach(function(a){ a.addEventListener("click", showStreetView); });
+})();
+</script>
+<script>
+/* 02-01-2027: price calculator (same rule as the booking server), live free count, fold-away links, card fade-in */
+(function(){
+  var v={bag:1,helmet:0,jumbo:0,hours:10};
+  function draw(){
+    var items=v.bag+v.helmet+v.jumbo;
+    document.querySelectorAll('#calc .step').forEach(function(el){
+      var k=el.getAttribute('data-k'), b=el.querySelectorAll('button');
+      el.querySelector('output').textContent=v[k];
+      b[0].disabled = k==='hours' ? v.hours<=1 : (v[k]<=0 || items<=1);
+      b[1].disabled = k==='hours' ? v.hours>=48 : items>=6;
+    });
+    document.getElementById('calcSum').textContent='₹'+((v.bag+v.helmet)*50+v.jumbo*100+Math.max(0,v.hours-10)*10);
+  }
+  document.querySelectorAll('#calc .step button').forEach(function(b){
+    b.addEventListener('click',function(){ v[b.parentNode.getAttribute('data-k')]+=Number(b.getAttribute('data-d')); draw(); });
+  });
+  draw();
+
+  function live(){
+    fetch('https://book.arunachalatemplelockers.in/api/status',{cache:'no-store'})
+      .then(function(r){ if(!r.ok) throw 0; return r.json(); })
+      .then(function(d){ if(typeof d.free!=='number') throw 0; show(d.free); })
+      .catch(function(){ show(null); });
+  }
+  function show(n){
+    document.getElementById('liveOn').hidden = n===null;
+    document.getElementById('liveOff').hidden = n!==null;
+    if(n!==null) document.getElementById('liveN').textContent=n;
+  }
+  live(); setInterval(live,60000);
+
+  function openFor(){
+    var id=location.hash.slice(1), t=id&&document.getElementById(id);
+    if(!t) return;
+    var d=t.querySelector(':scope > details.fold'); if(d) d.open=true;
+    for(var p=t;p;p=p.parentElement){ if(p.tagName==='DETAILS') p.open=true; }
+    t.scrollIntoView();
+  }
+  addEventListener('hashchange',openFor);
+  document.addEventListener('click',function(e){ var a=e.target.closest('a[href^="#"]'); if(a&&a.getAttribute('href')===location.hash) openFor(); });
+  openFor();
+
+  if('IntersectionObserver' in window){
+    var cards=document.querySelectorAll('.facts > div,.live,.card,.steps li,.ways > div,.contact > div,.callCard,.dbBox,.faq details');
+    var io=new IntersectionObserver(function(es){ es.forEach(function(e){ if(e.isIntersecting){ e.target.classList.add('in'); io.unobserve(e.target); } }); },{threshold:.05});
+    document.documentElement.classList.add('js');
+    cards.forEach(function(c){ c.classList.add('reveal'); io.observe(c); });
+  }
 })();
 </script>
 </body>
